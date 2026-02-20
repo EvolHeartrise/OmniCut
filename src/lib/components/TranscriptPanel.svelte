@@ -97,7 +97,7 @@
 
 		const activeEl = listEl.querySelector(`[data-index="${idx}"]`);
 		if (activeEl) {
-			activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
 		}
 	});
 
