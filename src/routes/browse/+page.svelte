@@ -1,10 +1,8 @@
 <script lang="ts">
-	import AddStreamBar from '$lib/components/AddStreamBar.svelte';
 	import DiscoveryBrowser from '$lib/components/DiscoveryBrowser.svelte';
 </script>
 
 <main class="browse-content">
-	<AddStreamBar />
 	<DiscoveryBrowser />
 </main>
 
