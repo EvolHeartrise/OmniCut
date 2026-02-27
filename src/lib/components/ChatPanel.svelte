@@ -3,8 +3,12 @@
 	import { createPanelQueryState } from '$lib/panelQueryRanges.svelte.js';
 	import { usernameColor } from '$lib/utils.js';
 	import { getMultiStreamChat } from '$lib/streams.remote';
+	import { parseEmotes, getThirdPartyEmotes, type ChatSegment, type EmoteMap } from '$lib/emoteParser.js';
+	import { fetchTwitchBadges, resolveBadges, type BadgeInfo, type BadgeMap } from '$lib/badgeParser.js';
 
 	let searchQuery = $state('');
+	let emoteMapByChannel = $state(new Map<string, EmoteMap>());
+	let badgeMapByChannel = $state(new Map<string, BadgeMap>());
 	let listEl = $state<HTMLDivElement | null>(null);
 	let userScrolled = $state(false);
 	let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -18,10 +22,31 @@
 		text: string;
 		masterTime: number; // epoch seconds
 		userColor: string; // resolved chat color (real or fallback)
+		segments: ChatSegment[];
+		badges: BadgeInfo[];
 	}
 
 	// Shared debounced query state (visible streams + windowed ranges)
 	const queryState = createPanelQueryState();
+
+	// Fetch third-party emotes and badges for each visible channel
+	$effect(() => {
+		const channels = queryState.visibleStreams.map((s) => s.channel);
+		for (const ch of channels) {
+			if (!emoteMapByChannel.has(ch)) {
+				getThirdPartyEmotes(ch).then((map) => {
+					emoteMapByChannel.set(ch, map);
+					emoteMapByChannel = new Map(emoteMapByChannel);
+				});
+			}
+			if (!badgeMapByChannel.has(ch)) {
+				fetchTwitchBadges(ch).then((map) => {
+					badgeMapByChannel.set(ch, map);
+					badgeMapByChannel = new Map(badgeMapByChannel);
+				});
+			}
+		}
+	});
 
 	// Fetch chat messages via remote query — re-fetches when queryState.ranges changes.
 	// Cap at 500 per stream to avoid freezing on high-volume VODs (we only display 100).
@@ -31,17 +56,23 @@
 	let fetchedEntries = $derived.by(() => {
 		if (!rawMessages || rawMessages.length === 0) return [] as ChatEntry[];
 		const streamLookup = new Map(queryState.visibleStreams.map((s) => [s.id, s]));
+		// Trigger re-derivation when emote / badge maps update
+		const _emotes = emoteMapByChannel;
+		const _badges = badgeMapByChannel;
 		return rawMessages.map((m) => {
 			const s = streamLookup.get(m.streamId);
+			const channel = s?.channel || '';
 			return {
 				id: m.id,
 				streamId: m.streamId,
-				channel: s?.channel || '',
+				channel,
 				streamColor: s?.color || '#888',
 				username: m.username,
 				text: m.text,
 				masterTime: m.timestamp + (s ? s.anchor - s.offset : 0),
-				userColor: m.color || usernameColor(m.username)
+				userColor: m.color || usernameColor(m.username),
+				segments: parseEmotes(m.text, m.emotes, _emotes.get(channel)),
+				badges: resolveBadges(m.badges, _badges.get(channel))
 			};
 		});
 	});
@@ -131,8 +162,8 @@
 	<div class="chat-log" bind:this={listEl} onscroll={handleListScroll}>
 		{#each displayEntries as entry (entry.id)}
 			<button class="chat-line" onclick={() => seekToEntry(entry)}>
-				<span class="user" style="color:{entry.userColor}">{entry.username}</span><span class="sep">:</span>
-				<span class="msg">{entry.text}</span>
+				{#each entry.badges as badge}<img class="badge" src={badge.imageUrl} alt={badge.title} title={badge.title} />{/each}<span class="user" style="color:{entry.userColor}">{entry.username}</span><span class="sep">:</span>
+				<span class="msg">{#each entry.segments as seg}{#if seg.type === 'emote'}<img class="emote" src={seg.emoteUrl} alt={seg.text} title={seg.text} />{:else}{seg.text}{/if}{/each}</span>
 			</button>
 		{/each}
 
@@ -163,6 +194,7 @@
 		height: 100%;
 		overflow: hidden;
 		position: relative;
+		font-family: 'Inter', sans-serif;
 	}
 
 	.chat-header {
@@ -274,6 +306,15 @@
 		background: #26262c;
 	}
 
+	.badge {
+		display: inline-block;
+		width: 18px;
+		height: 18px;
+		vertical-align: middle;
+		margin-right: 3px;
+		border-radius: 2px;
+	}
+
 	.user {
 		font-weight: 700;
 		font-size: 13px;
@@ -287,6 +328,13 @@
 	.msg {
 		color: #efeff1;
 		font-size: 13px;
+	}
+
+	.emote {
+		display: inline-block;
+		height: 1.75em;
+		vertical-align: middle;
+		margin: -2px 2px;
 	}
 
 	.chat-empty {
