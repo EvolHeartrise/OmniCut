@@ -3,3 +3,5 @@ node_modules
 build
 dist
 *.db
+twitch_schema.graphql
+.claude/settings.local.json

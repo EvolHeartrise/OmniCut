@@ -9,15 +9,15 @@
 		"preview": "bun --bun vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"format": "bun fmt",
+		"format:check": "bun fmt --check"
 	},
 	"devDependencies": {
 		"@sveltejs/kit": "^2.50.2",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
 		"@types/bun": "latest",
 		"@types/node": "^25.2.3",
-		"prettier": "^3.8.1",
-		"prettier-plugin-svelte": "^3.5.0",
 		"svelte": "^5.49.2",
 		"svelte-adapter-bun": "^0.5.0",
 		"svelte-check": "^4.3.6",
