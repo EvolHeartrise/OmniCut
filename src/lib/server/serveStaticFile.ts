@@ -21,7 +21,7 @@ const MIME_TYPES: Record<string, string> = {
 	'.jpeg': 'image/jpeg',
 	'.gif': 'image/gif',
 	'.webp': 'image/webp',
-	'.svg': 'image/svg+xml',
+	'.svg': 'image/svg+xml'
 };
 
 /**
@@ -46,7 +46,7 @@ export function serveStaticFile(baseDir: string, filename: string, notFoundLabel
 	return new Response(new Uint8Array(buffer), {
 		headers: {
 			'Content-Type': contentType,
-			'Cache-Control': 'public, max-age=3600',
-		},
+			'Cache-Control': 'public, max-age=3600'
+		}
 	});
 }

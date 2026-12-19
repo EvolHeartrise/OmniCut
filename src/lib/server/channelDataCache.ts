@@ -14,10 +14,7 @@ const cache = new Map<string, ChannelData>();
 export async function getChannelData(channel: string): Promise<ChannelData> {
 	let data = cache.get(channel);
 	if (!data) {
-		const [emotes, badges] = await Promise.all([
-			getThirdPartyEmotes(channel),
-			fetchTwitchBadges(channel)
-		]);
+		const [emotes, badges] = await Promise.all([getThirdPartyEmotes(channel), fetchTwitchBadges(channel)]);
 		data = { emotes, badges };
 		cache.set(channel, data);
 	}

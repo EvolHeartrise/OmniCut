@@ -17,7 +17,15 @@ export function insertClipRegion(data: Omit<ClipRegion, 'id'>): string {
 	const d = getDb();
 	d.run(
 		'INSERT INTO clip_regions (stream_id, start_time, end_time, created_by, title, notes, favourite) VALUES (?, ?, ?, ?, ?, ?, ?)',
-		[data.streamId, data.startTime, data.endTime, data.createdBy ?? 'human', data.title ?? null, data.notes ?? null, data.favourite ? 1 : 0]
+		[
+			data.streamId,
+			data.startTime,
+			data.endTime,
+			data.createdBy ?? 'human',
+			data.title ?? null,
+			data.notes ?? null,
+			data.favourite ? 1 : 0
+		]
 	);
 	const row = d.query('SELECT last_insert_rowid() as id').get() as { id: number };
 	return String(row.id);

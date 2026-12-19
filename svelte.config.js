@@ -12,8 +12,7 @@ const config = {
 		experimental: {
 			async: true
 		},
-		warningFilter: (warning) =>
-			!warning.code.startsWith('a11y') && warning.code !== 'state_referenced_locally'
+		warningFilter: (warning) => !warning.code.startsWith('a11y') && warning.code !== 'state_referenced_locally'
 	}
 };
 

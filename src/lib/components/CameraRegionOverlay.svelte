@@ -282,12 +282,44 @@
 		pointer-events: auto;
 	}
 
-	.cam-handle.nw { top: -5px; left: -5px; cursor: nw-resize; }
-	.cam-handle.ne { top: -5px; right: -5px; cursor: ne-resize; }
-	.cam-handle.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
-	.cam-handle.se { bottom: -5px; right: -5px; cursor: se-resize; }
-	.cam-handle.n { top: -5px; left: calc(50% - 5px); cursor: n-resize; }
-	.cam-handle.s { bottom: -5px; left: calc(50% - 5px); cursor: s-resize; }
-	.cam-handle.w { top: calc(50% - 5px); left: -5px; cursor: w-resize; }
-	.cam-handle.e { top: calc(50% - 5px); right: -5px; cursor: e-resize; }
+	.cam-handle.nw {
+		top: -5px;
+		left: -5px;
+		cursor: nw-resize;
+	}
+	.cam-handle.ne {
+		top: -5px;
+		right: -5px;
+		cursor: ne-resize;
+	}
+	.cam-handle.sw {
+		bottom: -5px;
+		left: -5px;
+		cursor: sw-resize;
+	}
+	.cam-handle.se {
+		bottom: -5px;
+		right: -5px;
+		cursor: se-resize;
+	}
+	.cam-handle.n {
+		top: -5px;
+		left: calc(50% - 5px);
+		cursor: n-resize;
+	}
+	.cam-handle.s {
+		bottom: -5px;
+		left: calc(50% - 5px);
+		cursor: s-resize;
+	}
+	.cam-handle.w {
+		top: calc(50% - 5px);
+		left: -5px;
+		cursor: w-resize;
+	}
+	.cam-handle.e {
+		top: calc(50% - 5px);
+		right: -5px;
+		cursor: e-resize;
+	}
 </style>

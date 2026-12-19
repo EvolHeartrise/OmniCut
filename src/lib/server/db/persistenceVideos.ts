@@ -14,7 +14,11 @@ interface VideoRow {
 
 function mapVideoRow(r: VideoRow): VideoRecord {
 	const clipEntries = parseJsonField<ClipEntry[]>(r.clip_entries, [], `clip_entries for video ${r.id}`);
-	const effectEntries = parseJsonField<EffectEntry[] | undefined>(r.effect_entries, undefined, `effect_entries for video ${r.id}`);
+	const effectEntries = parseJsonField<EffectEntry[] | undefined>(
+		r.effect_entries,
+		undefined,
+		`effect_entries for video ${r.id}`
+	);
 	return {
 		id: r.id,
 		title: r.title,
@@ -58,10 +62,22 @@ export function updateVideoRecord(
 	const d = getDb();
 	const sets: string[] = ['updated_at = unixepoch()'];
 	const params: (string | number | null)[] = [];
-	if (updates.title !== undefined) { sets.push('title = ?'); params.push(updates.title); }
-	if (updates.description !== undefined) { sets.push('description = ?'); params.push(updates.description); }
-	if (updates.clipEntries !== undefined) { sets.push('clip_entries = ?'); params.push(JSON.stringify(updates.clipEntries)); }
-	if (updates.effectEntries !== undefined) { sets.push('effect_entries = ?'); params.push(JSON.stringify(updates.effectEntries)); }
+	if (updates.title !== undefined) {
+		sets.push('title = ?');
+		params.push(updates.title);
+	}
+	if (updates.description !== undefined) {
+		sets.push('description = ?');
+		params.push(updates.description);
+	}
+	if (updates.clipEntries !== undefined) {
+		sets.push('clip_entries = ?');
+		params.push(JSON.stringify(updates.clipEntries));
+	}
+	if (updates.effectEntries !== undefined) {
+		sets.push('effect_entries = ?');
+		params.push(JSON.stringify(updates.effectEntries));
+	}
 	if (sets.length === 1) return; // only updated_at, nothing to do
 	params.push(id);
 	d.run(`UPDATE videos SET ${sets.join(', ')} WHERE id = ?`, params);
@@ -85,4 +101,3 @@ export function deleteVideoRecord(id: string): void {
 	d.run('UPDATE exports SET video_id = NULL WHERE video_id = ?', [id]);
 	d.run('DELETE FROM videos WHERE id = ?', [id]);
 }
-

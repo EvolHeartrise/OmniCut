@@ -21,7 +21,7 @@ const SNAP_EPS = 0.01; // 10ms — well under one frame at any standard fps
 function snapLocal(rawStart: number, rawEnd: number, clipDur: number): [number, number] {
 	return [
 		rawStart > 0 && rawStart < SNAP_EPS ? 0 : rawStart,
-		rawEnd < clipDur && (clipDur - rawEnd) < SNAP_EPS ? clipDur : rawEnd,
+		rawEnd < clipDur && clipDur - rawEnd < SNAP_EPS ? clipDur : rawEnd
 	];
 }
 
@@ -89,7 +89,7 @@ export async function resolveOverlappingEffects(
 					fontWeight: effect.chatFontWeight,
 					chatScale: (effect.chatScale ?? 1) * chatScaleBoost,
 					shadow: effect.shadow,
-					ignoredIds: effect.chatIgnoredIds,
+					ignoredIds: effect.chatIgnoredIds
 				});
 
 				const sp = shadowPadding(effect.shadow);
@@ -97,13 +97,20 @@ export async function resolveOverlappingEffects(
 				const x = Math.round(effect.x * videoWidth) - Math.round(sp.left * chatSc);
 				const y = Math.round(effect.y * videoHeight) - Math.round(sp.top * chatSc);
 				resolved = {
-					x, y, localStart, localEnd,
+					x,
+					y,
+					localStart,
+					localEnd,
 					rawVideo: { width: prepared.width, height: prepared.height, fps: prepared.fps },
-					overlayWidth: prepared.width, overlayHeight: prepared.height,
+					overlayWidth: prepared.width,
+					overlayHeight: prepared.height,
 					deferredRender: prepared.renderFrames
 				};
 			} catch (err) {
-				console.warn(`[exporter] Failed to prepare twitch-chat effect ${ei}:`, err instanceof Error ? err.message : err);
+				console.warn(
+					`[exporter] Failed to prepare twitch-chat effect ${ei}:`,
+					err instanceof Error ? err.message : err
+				);
 			}
 		} else if (effect.type === 'image') {
 			// image: load uploaded image, optionally scale, apply opacity, apply shadow
@@ -117,14 +124,21 @@ export async function resolveOverlappingEffects(
 				opacity: effect.imageOpacity,
 				naturalWidth: effect.imageWidth,
 				naturalHeight: effect.imageHeight,
-				shadow: effect.shadow,
+				shadow: effect.shadow
 			});
 			if (!result) continue;
 
 			const x = Math.round(effect.x * videoWidth) - result.padLeft;
 			const y = Math.round(effect.y * videoHeight) - result.padTop;
-			resolved = { pngPath: result.pngPath, x, y, localStart, localEnd,
-				overlayWidth: result.width, overlayHeight: result.height };
+			resolved = {
+				pngPath: result.pngPath,
+				x,
+				y,
+				localStart,
+				localEnd,
+				overlayWidth: result.width,
+				overlayHeight: result.height
+			};
 		} else if (effect.type === 'subtitle') {
 			// subtitle: render styled text as PNG
 			if (!effect.subtitleText) continue;
@@ -141,7 +155,7 @@ export async function resolveOverlappingEffects(
 				maxWidth: effect.subtitleMaxWidth,
 				textAlign: effect.subtitleTextAlign,
 				fontFamily: effect.subtitleFontFamily,
-				shadow: effect.shadow,
+				shadow: effect.shadow
 			});
 
 			// Center horizontally at the specified x position
@@ -150,8 +164,7 @@ export async function resolveOverlappingEffects(
 			const contentW = result.width - sp.left - sp.right;
 			const x = Math.round(effect.x * videoWidth - contentW / 2) - sp.left;
 			const y = Math.round(effect.y * videoHeight) - sp.top;
-			resolved = { pngPath, x, y, localStart, localEnd,
-				overlayWidth: result.width, overlayHeight: result.height };
+			resolved = { pngPath, x, y, localStart, localEnd, overlayWidth: result.width, overlayHeight: result.height };
 		} else {
 			// chat-message: render static PNG
 			if (!effect.twitchId) continue;
@@ -160,15 +173,14 @@ export async function resolveOverlappingEffects(
 			const result = await renderEffectOverlay({
 				twitchId: effect.twitchId,
 				outputPath: pngPath,
-				shadow: effect.shadow,
+				shadow: effect.shadow
 			});
 			if (!result) continue;
 
 			const sp = shadowPadding(effect.shadow);
 			const x = Math.round(effect.x * videoWidth) - sp.left;
 			const y = Math.round(effect.y * videoHeight) - sp.top;
-			resolved = { pngPath, x, y, localStart, localEnd,
-				overlayWidth: result.width, overlayHeight: result.height };
+			resolved = { pngPath, x, y, localStart, localEnd, overlayWidth: result.width, overlayHeight: result.height };
 		}
 
 		if (!resolved) continue;
@@ -183,8 +195,15 @@ export async function resolveOverlappingEffects(
 		const animInEasing = effect.animInEasing ?? 'ease-out';
 		const animOutEasing = effect.animOutEasing ?? 'ease-in';
 		if (animIn !== 'none' || animOut !== 'none') {
-			resolved.animation = { animIn, animOut, animDuration, animInEasing, animOutEasing,
-				width: resolved.overlayWidth, height: resolved.overlayHeight };
+			resolved.animation = {
+				animIn,
+				animOut,
+				animDuration,
+				animInEasing,
+				animOutEasing,
+				width: resolved.overlayWidth,
+				height: resolved.overlayHeight
+			};
 		}
 
 		results.push(resolved);
@@ -214,7 +233,8 @@ export function resolveViewEffects(
 			clipDur
 		);
 		results.push({
-			localStart, localEnd,
+			localStart,
+			localEnd,
 			sourceType: effect.viewSourceType,
 			srcStartX: effect.viewSourceStartX ?? 0,
 			srcStartY: effect.viewSourceStartY ?? 0,
@@ -229,7 +249,7 @@ export function resolveViewEffects(
 			destW: effect.viewDestW ?? 1,
 			destH: effect.viewDestH ?? 1,
 			zOrder: effect.viewZOrder ?? 0,
-			sourceTrack: effect.viewSourceTrack ?? 0,
+			sourceTrack: effect.viewSourceTrack ?? 0
 		});
 	}
 	return results.sort((a, b) => a.zOrder - b.zOrder);
@@ -256,14 +276,15 @@ export function resolveZoomPanEffects(
 			clipDur
 		);
 		results.push({
-			localStart, localEnd,
+			localStart,
+			localEnd,
 			startScale: effect.zoomStartScale ?? 1,
 			endScale: effect.zoomEndScale ?? 1.5,
 			startX: effect.zoomStartX ?? 0.5,
 			startY: effect.zoomStartY ?? 0.5,
 			endX: effect.zoomEndX ?? 0.5,
 			endY: effect.zoomEndY ?? 0.5,
-			easing: effect.zoomEasing ?? 'linear',
+			easing: effect.zoomEasing ?? 'linear'
 		});
 	}
 	return results;

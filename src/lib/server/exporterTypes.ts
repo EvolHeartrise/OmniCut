@@ -12,7 +12,7 @@ export interface OtherTrackClip {
 	entry?: ClipEntry;
 	track: number;
 	compStart: number; // composition-time start (seconds)
-	compEnd: number;   // composition-time end (seconds)
+	compEnd: number; // composition-time end (seconds)
 }
 
 /** Resolved stream info needed for encoding a clip from raw segments. */
@@ -30,13 +30,13 @@ export interface ShadowConfig {
 }
 
 export interface ResolvedEffect {
-	pngPath?: string;    // for chat-message (static PNG)
-	videoPath?: string;  // for twitch-chat (raw RGBA or encoded video)
+	pngPath?: string; // for chat-message (static PNG)
+	videoPath?: string; // for twitch-chat (raw RGBA or encoded video)
 	x: number;
 	y: number;
 	localStart: number;
 	localEnd: number;
-	scale?: number;      // uniform scale multiplier (default 1)
+	scale?: number; // uniform scale multiplier (default 1)
 	/** If set, videoPath is a raw RGBA file — needs explicit format args on input. */
 	rawVideo?: { width: number; height: number; fps: number };
 	/** Rendered overlay dimensions (used to compute animation slide distances). */
@@ -49,8 +49,8 @@ export interface ResolvedEffect {
 		animDuration: number;
 		animInEasing: EasingFunction;
 		animOutEasing: EasingFunction;
-		width: number;   // rendered overlay width (for slide calculations)
-		height: number;  // rendered overlay height
+		width: number; // rendered overlay width (for slide calculations)
+		height: number; // rendered overlay height
 	};
 	/** Deferred frame renderer — streams raw RGBA to a pipe instead of reading from a file. */
 	deferredRender?: (sink: FrameSink) => Promise<void>;
@@ -74,10 +74,19 @@ export interface ResolvedView {
 	/** Source type: 'full', 'camera', or undefined for custom/animated */
 	sourceType?: 'full' | 'camera';
 	/** Animated source crop (normalized 0-1) */
-	srcStartX: number; srcStartY: number; srcStartW: number; srcStartH: number;
-	srcEndX: number; srcEndY: number; srcEndW: number; srcEndH: number;
+	srcStartX: number;
+	srcStartY: number;
+	srcStartW: number;
+	srcStartH: number;
+	srcEndX: number;
+	srcEndY: number;
+	srcEndW: number;
+	srcEndH: number;
 	/** Destination rect on output canvas (normalized 0-1) */
-	destX: number; destY: number; destW: number; destH: number;
+	destX: number;
+	destY: number;
+	destW: number;
+	destH: number;
 	/** Z-order for layering */
 	zOrder: number;
 	/** Which video track to source from (default 0 = primary track) */

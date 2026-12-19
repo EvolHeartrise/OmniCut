@@ -65,10 +65,7 @@
 		if (lastEmoteChannel === stream.channel) return;
 		lastEmoteChannel = stream.channel;
 		emotesLoaded = false;
-		Promise.all([
-			getThirdPartyEmotes(stream.channel),
-			fetchTwitchBadges(stream.channel)
-		]).then(([emotes, badges]) => {
+		Promise.all([getThirdPartyEmotes(stream.channel), fetchTwitchBadges(stream.channel)]).then(([emotes, badges]) => {
 			thirdPartyEmotes = emotes;
 			badgeMap = badges;
 			emotesLoaded = true;
@@ -101,7 +98,9 @@
 					emotes: m.emotes ?? null
 				}));
 			})
-			.catch(() => { rawMessages = []; });
+			.catch(() => {
+				rawMessages = [];
+			});
 	});
 
 	// Derive parsed entries from raw + emote state, filtering out ignored messages
@@ -125,7 +124,8 @@
 	// Filter entries to those up to currentTime (MAX_VISIBLE matches chatEffectRenderer.ts)
 	const MAX_VISIBLE = 200;
 	let displayEntries = $derived.by(() => {
-		let lo = 0, hi = entries.length;
+		let lo = 0,
+			hi = entries.length;
 		while (lo < hi) {
 			const mid = (lo + hi) >>> 1;
 			if (entries[mid].time <= currentTime) lo = mid + 1;
@@ -166,8 +166,28 @@
 <div class="preview-chat-log" bind:this={listEl} style="font-weight:{fontWeight}">
 	{#each displayEntries as entry (entry.id)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="pc-line" class:pc-clickable={!!onignore} onpointerdown={onignore ? (e) => { e.stopPropagation(); } : undefined} onclick={onignore ? () => onignore(entry.id) : undefined}>
-			{#each entry.badges as badge}<img class="pc-badge" src={badge.imageUrl} alt={badge.title} />{/each}<span class="pc-user" style="color:{entry.userColor};font-weight:{Math.min(900, fontWeight + 300)}">{entry.username}</span><span class="pc-sep">: </span><span class="pc-msg">{#each entry.segments as seg}{#if seg.type === 'emote' && seg.emoteUrl}<img class="pc-emote" src={seg.emoteUrl} alt={seg.text} />{:else}{#each censorSplit(seg.text, censorTerms) as part}{#if part.censored}<span class="pc-censored">{part.text}</span>{:else}{part.text}{/if}{/each}{/if}{/each}</span>
+		<div
+			class="pc-line"
+			class:pc-clickable={!!onignore}
+			onpointerdown={onignore
+				? (e) => {
+						e.stopPropagation();
+					}
+				: undefined}
+			onclick={onignore ? () => onignore(entry.id) : undefined}
+		>
+			{#each entry.badges as badge}<img class="pc-badge" src={badge.imageUrl} alt={badge.title} />{/each}<span
+				class="pc-user"
+				style="color:{entry.userColor};font-weight:{Math.min(900, fontWeight + 300)}">{entry.username}</span
+			><span class="pc-sep">: </span><span class="pc-msg"
+				>{#each entry.segments as seg}{#if seg.type === 'emote' && seg.emoteUrl}<img
+							class="pc-emote"
+							src={seg.emoteUrl}
+							alt={seg.text}
+						/>{:else}{#each censorSplit(seg.text, censorTerms) as part}{#if part.censored}<span class="pc-censored"
+									>{part.text}</span
+								>{:else}{part.text}{/if}{/each}{/if}{/each}</span
+			>
 		</div>
 	{/each}
 </div>

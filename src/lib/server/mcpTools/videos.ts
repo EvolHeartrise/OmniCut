@@ -8,7 +8,10 @@ import { textResult, jsonResult } from './types.js';
 import {
 	loadAllExports as smLoadAllExports,
 	loadExport as smLoadExport,
-	updateVideo, deleteVideo, getVideo, getAllVideos
+	updateVideo,
+	deleteVideo,
+	getVideo,
+	getAllVideos
 } from '../streamManager.js';
 import { createAndQueueExportFromVideo } from '../exportQueue.js';
 
@@ -89,7 +92,12 @@ export function registerVideoTools(server: ToolRegistrar): void {
 		async ({ videoId }) => {
 			try {
 				const record = createAndQueueExportFromVideo(videoId);
-				return jsonResult({ success: true, exportId: record.id, status: record.status, message: `Export queued for video "${videoId}".` });
+				return jsonResult({
+					success: true,
+					exportId: record.id,
+					status: record.status,
+					message: `Export queued for video "${videoId}".`
+				});
 			} catch (err) {
 				return textResult(`Failed to create export: ${err instanceof Error ? err.message : String(err)}`, true);
 			}

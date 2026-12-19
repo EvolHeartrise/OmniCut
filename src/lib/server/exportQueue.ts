@@ -194,7 +194,7 @@ async function runExport(exportId: string): Promise<void> {
 			entry,
 			track: entry?.track ?? 1,
 			compStart: entry?.startTime ?? 0,
-			compEnd: (entry?.startTime ?? 0) + dur,
+			compEnd: (entry?.startTime ?? 0) + dur
 		};
 	});
 
@@ -228,9 +228,7 @@ async function runExport(exportId: string): Promise<void> {
 		}
 
 		// Check if any view effects use camera source — if so, we need camera bounds
-		const needsCamera = (record.effectEntries ?? []).some(
-			(e) => e.type === 'view' && e.viewSourceType === 'camera'
-		);
+		const needsCamera = (record.effectEntries ?? []).some((e) => e.type === 'view' && e.viewSourceType === 'camera');
 
 		// Resolve camera bounds from channel table for each clip
 		const verticalClips: VerticalClip[] = [];
@@ -252,11 +250,22 @@ async function runExport(exportId: string): Promise<void> {
 			verticalClips.push({ clip, cam, entry: clipEntries[i] });
 		}
 		if (verticalClips.length === 0) {
-			throw new Error(needsCamera
-				? 'No clips have camera bounds set — cannot create vertical export'
-				: 'No valid clips for vertical export');
+			throw new Error(
+				needsCamera
+					? 'No clips have camera bounds set — cannot create vertical export'
+					: 'No valid clips for vertical export'
+			);
 		}
-		const { outputPath } = await exportVerticalVideo(verticalClips, streamMap, exportId, () => {}, record.effectEntries, compOffsets, channelMap, otherTrackClips);
+		const { outputPath } = await exportVerticalVideo(
+			verticalClips,
+			streamMap,
+			exportId,
+			() => {},
+			record.effectEntries,
+			compOffsets,
+			channelMap,
+			otherTrackClips
+		);
 
 		db.updateExportStatus(exportId, 'ready', outputPath);
 		broadcastExportStatus(exportId, 'ready', outputPath);

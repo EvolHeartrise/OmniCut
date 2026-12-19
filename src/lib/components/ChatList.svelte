@@ -41,9 +41,7 @@
 	let filteredEntries = $derived.by(() => {
 		if (!searchQuery.trim()) return entries;
 		const q = searchQuery.trim().toLowerCase();
-		return entries.filter(
-			(e) => e.text.toLowerCase().includes(q) || e.username.toLowerCase().includes(q)
-		);
+		return entries.filter((e) => e.text.toLowerCase().includes(q) || e.username.toLowerCase().includes(q));
 	});
 
 	let displayEntries = $derived.by(() => {
@@ -101,7 +99,9 @@
 	function copyTwitchId(twitchId: string) {
 		navigator.clipboard.writeText(twitchId).then(() => {
 			copiedId = twitchId;
-			setTimeout(() => { copiedId = null; }, 1500);
+			setTimeout(() => {
+				copiedId = null;
+			}, 1500);
 		});
 		oncopyid?.(twitchId);
 	}
@@ -124,14 +124,30 @@
 		{#each displayEntries as entry (entry.id)}
 			<div class="chat-line-wrap">
 				<button class="chat-line" onclick={() => onseek?.(entry)}>
-					{#each entry.badges as badge}<img class="badge" src={badge.imageUrl} alt={badge.title} title={badge.title} />{/each}<span class="user" style="color:{entry.userColor}">{entry.username}</span><span class="sep">:</span>
-					<span class="msg">{#each entry.segments as seg}{#if seg.type === 'emote'}<img class="emote" src={seg.emoteUrl} alt={seg.text} title={seg.text} />{:else}{seg.text}{/if}{/each}</span>
+					{#each entry.badges as badge}<img
+							class="badge"
+							src={badge.imageUrl}
+							alt={badge.title}
+							title={badge.title}
+						/>{/each}<span class="user" style="color:{entry.userColor}">{entry.username}</span><span class="sep">:</span
+					>
+					<span class="msg"
+						>{#each entry.segments as seg}{#if seg.type === 'emote'}<img
+									class="emote"
+									src={seg.emoteUrl}
+									alt={seg.text}
+									title={seg.text}
+								/>{:else}{seg.text}{/if}{/each}</span
+					>
 				</button>
 				{#if oncopyid && entry.twitchId}
 					<button
 						class="copy-id-btn"
 						title="Copy Twitch message ID"
-						onclick={(e) => { e.stopPropagation(); copyTwitchId(entry.twitchId!); }}
+						onclick={(e) => {
+							e.stopPropagation();
+							copyTwitchId(entry.twitchId!);
+						}}
 					>
 						{copiedId === entry.twitchId ? 'Copied' : 'ID'}
 					</button>

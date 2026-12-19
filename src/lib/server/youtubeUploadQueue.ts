@@ -72,7 +72,13 @@ export function restoreUploadQueue(): void {
 	const all = db.loadAllYouTubeUploads();
 	for (const record of all) {
 		if (record.status === 'pending' || record.status === 'uploading') {
-			db.updateYouTubeUploadStatus(record.id, 'error', undefined, undefined, 'Server restarted before upload completed');
+			db.updateYouTubeUploadStatus(
+				record.id,
+				'error',
+				undefined,
+				undefined,
+				'Server restarted before upload completed'
+			);
 		}
 	}
 }
@@ -148,7 +154,9 @@ async function runUpload(uploadId: string): Promise<void> {
 			try {
 				await addToPlaylist(record.accountId, videoId, record.playlistId);
 			} catch (err) {
-				console.warn(`[youtube-upload] Failed to add video to playlist: ${err instanceof Error ? err.message : String(err)}`);
+				console.warn(
+					`[youtube-upload] Failed to add video to playlist: ${err instanceof Error ? err.message : String(err)}`
+				);
 			}
 		}
 

@@ -8,13 +8,23 @@ import * as path from 'node:path';
 import type { ClipRegion, CameraBoundsEntry, ClipEntry, EffectEntry } from '../types.js';
 import { clearChannelDataCache } from './channelDataCache.js';
 import {
-	resolveClip, buildOutputPath, createTempDir, cleanupTempDir,
-	concatClipFiles, detectNvenc,
-	resolveExtraTrackInputs, resolveCompositionAudioOverlays,
+	resolveClip,
+	buildOutputPath,
+	createTempDir,
+	cleanupTempDir,
+	concatClipFiles,
+	detectNvenc,
+	resolveExtraTrackInputs,
+	resolveCompositionAudioOverlays,
 	mixAudioOverlaysPostConcat
 } from './exporterCommon.js';
 import { probeMedia } from './ffmpeg.js';
-import { resolveOverlappingEffects, resolveViewEffects, resolveZoomPanEffects, resolveSilenceWindows } from './effectResolver.js';
+import {
+	resolveOverlappingEffects,
+	resolveViewEffects,
+	resolveZoomPanEffects,
+	resolveSilenceWindows
+} from './effectResolver.js';
 import { encodeClip } from './exporterPipeline.js';
 import type { StreamLookup, ClipContext, OtherTrackClip } from './exporterTypes.js';
 
@@ -61,8 +71,12 @@ export async function exportVerticalVideo(
 		for (let i = 0; i < verticalClips.length; i++) {
 			const { clip, cam, entry } = verticalClips[i];
 			const resolved = resolveClip(
-				clip, entry, streamMap.get(clip.streamId),
-				i, verticalClips.length, 'vertical-export'
+				clip,
+				entry,
+				streamMap.get(clip.streamId),
+				i,
+				verticalClips.length,
+				'vertical-export'
 			);
 			if (!resolved) continue;
 
@@ -92,37 +106,63 @@ export async function exportVerticalVideo(
 			// Resolve camera bounds for view effects with 'camera' source type
 			const camBounds = cam ? { camX: cam.camX, camY: cam.camY, camW: cam.camW, camH: cam.camH } : null;
 
-			const clipCtx: ClipContext | undefined = channelMap?.get(clip.streamId) ? {
-				streamId: clip.streamId,
-				channel: channelMap.get(clip.streamId)!,
-				streamLocalStart: clipLocalStart,
-				streamLocalEnd: clipLocalEnd
-			} : undefined;
+			const clipCtx: ClipContext | undefined = channelMap?.get(clip.streamId)
+				? {
+						streamId: clip.streamId,
+						channel: channelMap.get(clip.streamId)!,
+						streamLocalStart: clipLocalStart,
+						streamLocalEnd: clipLocalEnd
+					}
+				: undefined;
 
 			// All overlay effects composited after view composition
 			const allEffects = await resolveOverlappingEffects(
-				effectEntries, clipCompStart, clipCompEnd, dur, tempDir, i,
-				OUT_W, OUT_H, clipCtx
+				effectEntries,
+				clipCompStart,
+				clipCompEnd,
+				dur,
+				tempDir,
+				i,
+				OUT_W,
+				OUT_H,
+				clipCtx
 			);
 
 			const fps = probe.fps > 0 ? probe.fps : 30;
 
 			// When no views, scale full frame to fill vertical canvas (legacy fallback)
-			const baseVideoFilter = clipViews.length === 0
-				? `scale=${OUT_W}:${OUT_H}:force_original_aspect_ratio=increase,crop=${OUT_W}:${OUT_H},format=yuv420p`
-				: undefined;
+			const baseVideoFilter =
+				clipViews.length === 0
+					? `scale=${OUT_W}:${OUT_H}:force_original_aspect_ratio=increase,crop=${OUT_W}:${OUT_H},format=yuv420p`
+					: undefined;
 
 			// Resolve extra track inputs for multi-track compositing
 			const extraTrackInputs = resolveExtraTrackInputs(
-				otherTrackClips, clipCompStart, clipCompEnd, streamMap, tempDir, i, 'vertical-export'
+				otherTrackClips,
+				clipCompStart,
+				clipCompEnd,
+				streamMap,
+				tempDir,
+				i,
+				'vertical-export'
 			);
 
 			const outFile = await encodeClip({
-				resolved, clipIdx: i,
-				outW: OUT_W, outH: OUT_H,
-				srcW: probe.width, srcH: probe.height, fps,
-				allEffects, clipViews, clipZoomPans, audioOverlays: [], camBounds,
-				useNvenc, tempDir, baseVideoFilter,
+				resolved,
+				clipIdx: i,
+				outW: OUT_W,
+				outH: OUT_H,
+				srcW: probe.width,
+				srcH: probe.height,
+				fps,
+				allEffects,
+				clipViews,
+				clipZoomPans,
+				audioOverlays: [],
+				camBounds,
+				useNvenc,
+				tempDir,
+				baseVideoFilter,
 				gop: Math.round(fps * 2),
 				extraOutputArgs: ['-r', `${fps}`],
 				audioMapFallback: '0:a?',

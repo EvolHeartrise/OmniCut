@@ -13,11 +13,16 @@ export function registerSearchTools(server: ToolRegistrar): void {
 		'Search chat and/or transcription in a time range. Supports regex, badge filter, and pagination.',
 		{
 			type: z.enum(['chat', 'transcript', 'both']),
-			ranges: z.array(z.object({
-				streamId: z.string(),
-				from: z.number().describe('Stream-local seconds'),
-				to: z.number().describe('Stream-local seconds')
-			})).min(1).describe('Time ranges to query'),
+			ranges: z
+				.array(
+					z.object({
+						streamId: z.string(),
+						from: z.number().describe('Stream-local seconds'),
+						to: z.number().describe('Stream-local seconds')
+					})
+				)
+				.min(1)
+				.describe('Time ranges to query'),
 			query: z.string().optional().describe('Case-insensitive regex filter'),
 			badges: z.array(z.string()).optional().describe('Filter by badges (chat only)'),
 			limit: z.number().optional(),
@@ -41,19 +46,39 @@ export function registerSearchTools(server: ToolRegistrar): void {
 			// --- Chat ---
 			if (type === 'chat' || type === 'both') {
 				const badgeSet = badges && badges.length > 0 ? new Set(badges) : null;
-				const results: Array<{ streamId: string; username: string; text: string; timestamp: number; badges?: string | null }> = [];
+				const results: Array<{
+					streamId: string;
+					username: string;
+					text: string;
+					timestamp: number;
+					badges?: string | null;
+				}> = [];
 				for (const range of ranges) {
-					const messages = getChatMessagesInRange(range.streamId, range.from, range.to, undefined, undefined, regexPattern);
+					const messages = getChatMessagesInRange(
+						range.streamId,
+						range.from,
+						range.to,
+						undefined,
+						undefined,
+						regexPattern
+					);
 					for (const m of messages) {
 						if (badgeSet) {
 							const msgBadges = m.badges ? m.badges.split(',') : [];
 							if (!msgBadges.some((b) => badgeSet.has(b))) continue;
 						}
-						results.push({ streamId: range.streamId, username: m.username, text: m.text, timestamp: m.timestamp, badges: m.badges });
+						results.push({
+							streamId: range.streamId,
+							username: m.username,
+							text: m.text,
+							timestamp: m.timestamp,
+							badges: m.badges
+						});
 					}
 				}
 				results.sort((a, b) => a.timestamp - b.timestamp);
-				const sliced = limit !== undefined ? results.slice(offset ?? 0, (offset ?? 0) + limit) : results.slice(offset ?? 0);
+				const sliced =
+					limit !== undefined ? results.slice(offset ?? 0, (offset ?? 0) + limit) : results.slice(offset ?? 0);
 
 				const header = singleStream
 					? `${ranges[0].streamId} | ${results.length} messages, returning ${sliced.length}`
@@ -83,7 +108,8 @@ export function registerSearchTools(server: ToolRegistrar): void {
 					}
 				}
 				results.sort((a, b) => a.startTime - b.startTime);
-				const sliced = limit !== undefined ? results.slice(offset ?? 0, (offset ?? 0) + limit) : results.slice(offset ?? 0);
+				const sliced =
+					limit !== undefined ? results.slice(offset ?? 0, (offset ?? 0) + limit) : results.slice(offset ?? 0);
 
 				const header = singleStream
 					? `${ranges[0].streamId} | ${results.length} segments, returning ${sliced.length}`

@@ -105,11 +105,7 @@
 							<a class="video-item-title" href="/videos/{video.id}">{video.title}</a>
 							<div class="video-item-actions">
 								<a class="btn-edit" href="/videos/{video.id}">Edit</a>
-								<button
-									class="btn-export"
-									onclick={() => handleExport(video)}
-									disabled={exportingId === video.id}
-								>
+								<button class="btn-export" onclick={() => handleExport(video)} disabled={exportingId === video.id}>
 									{exportingId === video.id ? 'Queueing...' : 'Export'}
 								</button>
 								<button
@@ -126,7 +122,8 @@
 							<div class="video-description">{video.description}</div>
 						{/if}
 						<div class="video-details">
-							<span class="video-clips">{video.clipEntries.length} clip{video.clipEntries.length !== 1 ? 's' : ''}</span>
+							<span class="video-clips">{video.clipEntries.length} clip{video.clipEntries.length !== 1 ? 's' : ''}</span
+							>
 							<span class="video-dur">{formatDuration(dur)}</span>
 							{#if channels.length > 0}
 								<span class="video-channels">{channels.join(', ')}</span>
@@ -303,8 +300,12 @@
 	}
 
 	@keyframes pulse-delete {
-		from { opacity: 0.7; }
-		to { opacity: 1; }
+		from {
+			opacity: 0.7;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 
 	.video-description {

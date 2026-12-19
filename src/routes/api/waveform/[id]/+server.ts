@@ -32,14 +32,21 @@ export const GET: RequestHandler = async ({ params, url }) => {
 
 	try {
 		const output = await runFfmpegBuffer([
-			'-ss', start.toFixed(3),
-			'-t', duration.toFixed(3),
-			'-i', mp4Path,
+			'-ss',
+			start.toFixed(3),
+			'-t',
+			duration.toFixed(3),
+			'-i',
+			mp4Path,
 			'-vn',
-			'-ac', '1',
-			'-ar', '8000',
-			'-f', 's16le',
-			'-acodec', 'pcm_s16le',
+			'-ac',
+			'1',
+			'-ar',
+			'8000',
+			'-f',
+			's16le',
+			'-acodec',
+			'pcm_s16le',
 			'pipe:1'
 		]);
 

@@ -16,9 +16,15 @@ export function registerScreenshotTools(server: ToolRegistrar): void {
 		{
 			streamId: z.string(),
 			timestamp: z.number(),
-			timeFormat: z.enum(['master', 'local']).optional().default('local')
+			timeFormat: z
+				.enum(['master', 'local'])
+				.optional()
+				.default('local')
 				.describe('"local" (stream-relative, default) or "master" (epoch)'),
-			region: z.enum(['full', 'camera']).optional().default('full')
+			region: z
+				.enum(['full', 'camera'])
+				.optional()
+				.default('full')
 				.describe('"full" (entire frame, default) or "camera" (crop to channel\'s webcam region)')
 		},
 		async ({ streamId, timestamp, timeFormat, region }) => {
@@ -34,25 +40,31 @@ export function registerScreenshotTools(server: ToolRegistrar): void {
 			}
 
 			if (localTs < 0) {
-				return textResult(`Timestamp resolves to ${localTs.toFixed(1)}s (before stream start). Provide a later timestamp.`, true);
+				return textResult(
+					`Timestamp resolves to ${localTs.toFixed(1)}s (before stream start). Provide a later timestamp.`,
+					true
+				);
 			}
 
 			// Resolve camera crop filter if requested
 			let cropFilter: string | null = null;
 			if (region === 'camera') {
 				const cam = resolveCameraBounds(stream.channel, timestamp);
-				if (!cam) return textResult(`No camera bounds set for channel "${stream.channel}". Use set_camera_bounds first.`, true);
+				if (!cam)
+					return textResult(`No camera bounds set for channel "${stream.channel}". Use set_camera_bounds first.`, true);
 				cropFilter = `crop=iw*${cam.camW.toFixed(6)}:ih*${cam.camH.toFixed(6)}:iw*${cam.camX.toFixed(6)}:ih*${cam.camY.toFixed(6)}`;
 			}
 
 			try {
 				const buffer = await extractFrame(recordingDir, localTs, cropFilter ?? undefined);
 				return {
-					content: [{
-						type: 'image' as const,
-						data: buffer.toString('base64'),
-						mimeType: 'image/jpeg'
-					}]
+					content: [
+						{
+							type: 'image' as const,
+							data: buffer.toString('base64'),
+							mimeType: 'image/jpeg'
+						}
+					]
 				};
 			} catch (err) {
 				return textResult(`Failed to extract frame: ${err instanceof Error ? err.message : String(err)}`, true);

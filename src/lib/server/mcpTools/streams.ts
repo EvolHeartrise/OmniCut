@@ -6,8 +6,12 @@ import { z } from 'zod';
 import type { ToolRegistrar } from './types.js';
 import { textResult, jsonResult } from './types.js';
 import {
-	listStreams, getStream, getAllClipRegions,
-	getChatMessagesInRange, getTranscriptionsInRange, getChatHeatmap,
+	listStreams,
+	getStream,
+	getAllClipRegions,
+	getChatMessagesInRange,
+	getTranscriptionsInRange,
+	getChatHeatmap,
 	retranscribeStream
 } from '../streamManager.js';
 import { loadWordTimestamps } from '../db/index.js';
@@ -65,7 +69,10 @@ export function registerStreamTools(server: ToolRegistrar): void {
 			for (const m of chat) {
 				const key = Math.floor(m.timestamp / BUCKET_SECONDS);
 				let bucket = buckets.get(key);
-				if (!bucket) { bucket = []; buckets.set(key, bucket); }
+				if (!bucket) {
+					bucket = [];
+					buckets.set(key, bucket);
+				}
 				bucket.push(m);
 			}
 			const sampled: typeof chat = [];
@@ -99,15 +106,28 @@ export function registerStreamTools(server: ToolRegistrar): void {
 				const badgePrefix = m.badges ? `[${m.badges}] ` : '';
 				return `[${t}] ${badgePrefix}${m.username}: ${m.text}`;
 			});
-			const transcriptLines = transcriptions.map((t) => `[${+t.startTime.toFixed(1)}-${+t.endTime.toFixed(1)}] ${stream.channel}: ${t.text}`);
+			const transcriptLines = transcriptions.map(
+				(t) => `[${+t.startTime.toFixed(1)}-${+t.endTime.toFixed(1)}] ${stream.channel}: ${t.text}`
+			);
 
-			const note = sampled.length < totalChat
-				? `Too many messages to display. Showing ${sampled.length}/${totalChat} randomly sampled messages.`
-				: undefined;
+			const note =
+				sampled.length < totalChat
+					? `Too many messages to display. Showing ${sampled.length}/${totalChat} randomly sampled messages.`
+					: undefined;
 
 			const parts = [
-				JSON.stringify({ channel: stream.channel, status: stream.status, durationSeconds: stream.durationSeconds, ...(note && { note }) }),
-				'', '--- chat ---', ...chatLines, '', '--- transcription ---', ...transcriptLines
+				JSON.stringify({
+					channel: stream.channel,
+					status: stream.status,
+					durationSeconds: stream.durationSeconds,
+					...(note && { note })
+				}),
+				'',
+				'--- chat ---',
+				...chatLines,
+				'',
+				'--- transcription ---',
+				...transcriptLines
 			];
 			return textResult(parts.join('\n'));
 		}
@@ -143,7 +163,12 @@ export function registerStreamTools(server: ToolRegistrar): void {
 			}
 			allBuckets.sort((a, b) => b[3] - a[3]);
 
-			return jsonResult({ streamIds: ids, bucketSeconds: chatBucket, totalBuckets: allBuckets.length, hotspots: allBuckets.slice(0, n) });
+			return jsonResult({
+				streamIds: ids,
+				bucketSeconds: chatBucket,
+				totalBuckets: allBuckets.length,
+				hotspots: allBuckets.slice(0, n)
+			});
 		}
 	);
 
@@ -158,9 +183,15 @@ export function registerStreamTools(server: ToolRegistrar): void {
 
 			const success = retranscribeStream(streamId);
 			if (!success) {
-				return textResult(`Cannot retranscribe stream "${streamId}": stream must be in "stopped" status (current: "${stream.status}").`, true);
+				return textResult(
+					`Cannot retranscribe stream "${streamId}": stream must be in "stopped" status (current: "${stream.status}").`,
+					true
+				);
 			}
-			return jsonResult({ success: true, message: `Retranscription started for stream "${stream.channel}" (${streamId}).` });
+			return jsonResult({
+				success: true,
+				message: `Retranscription started for stream "${stream.channel}" (${streamId}).`
+			});
 		}
 	);
 

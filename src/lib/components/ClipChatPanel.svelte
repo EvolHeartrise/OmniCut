@@ -42,7 +42,11 @@
 	// Derive clip-local bounds
 	let clipBounds = $derived(
 		clip
-			? getClipLocalBounds(clip, $streams.find((s) => s.id === clip.streamId), $syncOffsets[clip.streamId] || 0)
+			? getClipLocalBounds(
+					clip,
+					$streams.find((s) => s.id === clip.streamId),
+					$syncOffsets[clip.streamId] || 0
+				)
 			: null
 	);
 
@@ -81,13 +85,7 @@
 		<p>No clip selected</p>
 	</div>
 {:else}
-	<ChatList
-		{entries}
-		currentTime={currentLocalTime}
-		title="Chat"
-		onseek={handleSeek}
-		{oncopyid}
-	/>
+	<ChatList {entries} currentTime={currentLocalTime} title="Chat" onseek={handleSeek} {oncopyid} />
 {/if}
 
 <style>

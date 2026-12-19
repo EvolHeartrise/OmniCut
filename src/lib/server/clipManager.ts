@@ -28,9 +28,7 @@ export function restoreClipRegions(): void {
  */
 export function createClipRegion(data: Omit<ClipRegion, 'id'>): ClipRegion {
 	if (data.startTime >= data.endTime) {
-		throw new Error(
-			`Invalid clip region: startTime (${data.startTime}) must be less than endTime (${data.endTime})`
-		);
+		throw new Error(`Invalid clip region: startTime (${data.startTime}) must be less than endTime (${data.endTime})`);
 	}
 
 	const id = db.insertClipRegion(data);

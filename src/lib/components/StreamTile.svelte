@@ -53,9 +53,7 @@
 	let lastStateUpdate = 0;
 	const STATE_UPDATE_INTERVAL = 250; // ms
 
-	let playlistUrl = $derived(
-		stream.remuxed ? `/hls/${stream.id}/recording.mp4` : `/hls/${stream.id}/playlist.m3u8`
-	);
+	let playlistUrl = $derived(stream.remuxed ? `/hls/${stream.id}/recording.mp4` : `/hls/${stream.id}/playlist.m3u8`);
 	let offset = $derived($syncOffsets[stream.id] || 0);
 	let allCaptions = $derived($transcriptions[stream.id] || []);
 	// Show current + previous transcription lines

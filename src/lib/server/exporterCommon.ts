@@ -71,9 +71,15 @@ export function resolveClip(
 	}
 
 	return {
-		clip, entry, stream,
-		effectiveStart, effectiveEnd, dur,
-		localStart, localEnd, mp4Path,
+		clip,
+		entry,
+		stream,
+		effectiveStart,
+		effectiveEnd,
+		dur,
+		localStart,
+		localEnd,
+		mp4Path,
 		seekOffset: localStart
 	};
 }
@@ -104,11 +110,7 @@ export function cleanupTempDir(tempDir: string): void {
  * Concatenate multiple clip files into a single output using ffmpeg concat demuxer.
  * If there's only one file, it's renamed instead (no re-encode).
  */
-export async function concatClipFiles(
-	clipFiles: string[],
-	tempDir: string,
-	outputPath: string
-): Promise<void> {
+export async function concatClipFiles(clipFiles: string[], tempDir: string, outputPath: string): Promise<void> {
 	if (clipFiles.length === 1) {
 		fs.renameSync(clipFiles[0], outputPath);
 		return;
@@ -127,12 +129,10 @@ export async function concatClipFiles(
 	}
 	fs.writeFileSync(concatListPath, lines.join('\n'));
 
-	await runFfmpeg([
-		'-f', 'concat', '-safe', '0', '-i', concatListPath,
-		'-c', 'copy',
-		'-movflags', '+faststart',
-		'-y', outputPath
-	], 1000);
+	await runFfmpeg(
+		['-f', 'concat', '-safe', '0', '-i', concatListPath, '-c', 'copy', '-movflags', '+faststart', '-y', outputPath],
+		1000
+	);
 }
 
 /**
@@ -193,7 +193,7 @@ export function resolveAudioOverlays(
 		// How much of the effect is clipped at the start (audio may start before this clip)
 		const overlapStart = Math.max(eff.startTime, clipCompStart);
 		const overlapEnd = Math.min(effEnd, clipCompEnd);
-		const seekInAudio = (overlapStart - eff.startTime) + (eff.audioOffset ?? 0);
+		const seekInAudio = overlapStart - eff.startTime + (eff.audioOffset ?? 0);
 		const audioDur = overlapEnd - overlapStart;
 		const clipOffset = overlapStart - clipCompStart;
 
@@ -242,11 +242,7 @@ export function buildAudioMixFilter(
 		const inputIdx = nextInputIdx + i;
 
 		// Add input with seek and duration
-		extraInputs.push(
-			'-ss', ao.seekInAudio.toFixed(3),
-			'-t', ao.audioDur.toFixed(3),
-			'-i', ao.filePath
-		);
+		extraInputs.push('-ss', ao.seekInAudio.toFixed(3), '-t', ao.audioDur.toFixed(3), '-i', ao.filePath);
 
 		const label = `aov${i}`;
 		// Apply volume and delay to align with clip position.
@@ -324,10 +320,10 @@ export function resolveCompositionAudioOverlays(
 			const overlapEnd = Math.min(effEnd, compEnd);
 			segments.push({
 				filePath,
-				seekInAudio: (overlapStart - eff.startTime) + (eff.audioOffset ?? 0),
+				seekInAudio: overlapStart - eff.startTime + (eff.audioOffset ?? 0),
 				audioDur: overlapEnd - overlapStart,
 				outputOffset: outputOffsets[i] + (overlapStart - compStart),
-				volume: eff.audioVolume ?? 1,
+				volume: eff.audioVolume ?? 1
 			});
 		}
 	}
@@ -339,8 +335,7 @@ export function resolveCompositionAudioOverlays(
 		if (prev && prev.filePath === seg.filePath && prev.volume === seg.volume) {
 			const prevOutputEnd = prev.outputOffset + prev.audioDur;
 			const prevAudioEnd = prev.seekInAudio + prev.audioDur;
-			if (Math.abs(prevOutputEnd - seg.outputOffset) < 0.01 &&
-				Math.abs(prevAudioEnd - seg.seekInAudio) < 0.01) {
+			if (Math.abs(prevOutputEnd - seg.outputOffset) < 0.01 && Math.abs(prevAudioEnd - seg.seekInAudio) < 0.01) {
 				prev.audioDur += seg.audioDur;
 				continue;
 			}
@@ -375,11 +370,7 @@ export async function mixAudioOverlaysPostConcat(
 
 	for (let i = 0; i < audioOverlays.length; i++) {
 		const ao = audioOverlays[i];
-		extraInputs.push(
-			'-ss', ao.seekInAudio.toFixed(3),
-			'-t', ao.audioDur.toFixed(3),
-			'-i', ao.filePath
-		);
+		extraInputs.push('-ss', ao.seekInAudio.toFixed(3), '-t', ao.audioDur.toFixed(3), '-i', ao.filePath);
 
 		const label = `aov${i}`;
 		const delayMs = Math.round(ao.outputOffset * 1000);
@@ -392,19 +383,39 @@ export async function mixAudioOverlaysPostConcat(
 	const inputCount = mixLabels.length;
 	filters.push(`${mixLabels.join('')}amix=inputs=${inputCount}:duration=first:dropout_transition=0[aout]`);
 
-	await runFfmpeg([
-		'-i', concatFile,
-		...extraInputs,
-		'-filter_complex', filters.join(';'),
-		'-map', '0:v', '-map', '[aout]',
-		'-c:v', 'copy',
-		'-c:a', 'aac', '-ar', '48000', '-b:a', '192k',
-		'-movflags', '+faststart',
-		'-y', outputPath
-	], 1000);
+	await runFfmpeg(
+		[
+			'-i',
+			concatFile,
+			...extraInputs,
+			'-filter_complex',
+			filters.join(';'),
+			'-map',
+			'0:v',
+			'-map',
+			'[aout]',
+			'-c:v',
+			'copy',
+			'-c:a',
+			'aac',
+			'-ar',
+			'48000',
+			'-b:a',
+			'192k',
+			'-movflags',
+			'+faststart',
+			'-y',
+			outputPath
+		],
+		1000
+	);
 
 	// Clean up intermediate concat file
-	try { fs.unlinkSync(concatFile); } catch { /* best effort */ }
+	try {
+		fs.unlinkSync(concatFile);
+	} catch {
+		/* best effort */
+	}
 }
 
 /**
@@ -422,16 +433,18 @@ export function resolveExtraTrackInputs(
 ): ExtraTrackInput[] | undefined {
 	if (!otherTrackClips || otherTrackClips.length === 0) return undefined;
 
-	const overlapping = otherTrackClips.filter(
-		(o) => o.compStart < clipCompEnd && o.compEnd > clipCompStart
-	);
+	const overlapping = otherTrackClips.filter((o) => o.compStart < clipCompEnd && o.compEnd > clipCompStart);
 	if (overlapping.length === 0) return undefined;
 
 	const results: ExtraTrackInput[] = [];
 	for (const otc of overlapping) {
 		const resolved = resolveClip(
-			otc.clip, otc.entry, streamMap.get(otc.clip.streamId),
-			clipIdx, 1, `${tag}-track${otc.track}`
+			otc.clip,
+			otc.entry,
+			streamMap.get(otc.clip.streamId),
+			clipIdx,
+			1,
+			`${tag}-track${otc.track}`
 		);
 		if (!resolved) continue;
 
@@ -446,7 +459,7 @@ export function resolveExtraTrackInputs(
 			mp4Path: resolved.mp4Path,
 			seekOffset,
 			dur,
-			clipOffset: overlapStart - clipCompStart,
+			clipOffset: overlapStart - clipCompStart
 		});
 	}
 
@@ -458,10 +471,10 @@ export function shadowPadding(shadow?: ShadowConfig): { top: number; right: numb
 	if (!shadow) return { top: 0, right: 0, bottom: 0, left: 0 };
 	const b = shadow.blur;
 	return {
-		top:    Math.max(0, b - shadow.offsetY),
+		top: Math.max(0, b - shadow.offsetY),
 		bottom: Math.max(0, b + shadow.offsetY),
-		left:   Math.max(0, b - shadow.offsetX),
-		right:  Math.max(0, b + shadow.offsetX),
+		left: Math.max(0, b - shadow.offsetX),
+		right: Math.max(0, b + shadow.offsetX)
 	};
 }
 
@@ -474,11 +487,25 @@ export async function detectNvenc(): Promise<boolean> {
 		const proc = Bun.spawn(
 			[
 				'ffmpeg',
-				'-f', 'lavfi', '-i', 'nullsrc=s=64x64:d=0.1',
-				'-f', 'lavfi', '-i', 'anullsrc=d=0.1',
-				'-c:v', 'h264_nvenc', '-preset', 'p4', '-qp', '18',
-				'-c:a', 'aac',
-				'-f', 'null', '-'
+				'-f',
+				'lavfi',
+				'-i',
+				'nullsrc=s=64x64:d=0.1',
+				'-f',
+				'lavfi',
+				'-i',
+				'anullsrc=d=0.1',
+				'-c:v',
+				'h264_nvenc',
+				'-preset',
+				'p4',
+				'-qp',
+				'18',
+				'-c:a',
+				'aac',
+				'-f',
+				'null',
+				'-'
 			],
 			{ stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' }
 		);

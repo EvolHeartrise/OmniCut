@@ -90,10 +90,11 @@ export function updateYouTubeAccountTokens(
 			[accessToken, refreshToken, expiryDate, accountId]
 		);
 	} else {
-		d.run(
-			'UPDATE youtube_accounts SET access_token = ?, expiry_date = ?, updated_at = unixepoch() WHERE id = ?',
-			[accessToken, expiryDate, accountId]
-		);
+		d.run('UPDATE youtube_accounts SET access_token = ?, expiry_date = ?, updated_at = unixepoch() WHERE id = ?', [
+			accessToken,
+			expiryDate,
+			accountId
+		]);
 	}
 }
 
@@ -242,7 +243,9 @@ export function loadAllYouTubeUploads(): YouTubeUploadRecord[] {
 
 export function loadYouTubeUploadsByExport(exportId: string): YouTubeUploadRecord[] {
 	const d = getDb();
-	const rows = d.query('SELECT * FROM youtube_uploads WHERE export_id = ? ORDER BY created_at DESC').all(exportId) as YouTubeUploadRow[];
+	const rows = d
+		.query('SELECT * FROM youtube_uploads WHERE export_id = ? ORDER BY created_at DESC')
+		.all(exportId) as YouTubeUploadRow[];
 	return rows.map(mapYouTubeUploadRow);
 }
 

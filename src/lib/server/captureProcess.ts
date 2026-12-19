@@ -42,8 +42,7 @@ export async function fetchVodMeta(vodId: string): Promise<VodMeta> {
 	try {
 		const data = await twitchGql<{ data?: { video?: Record<string, unknown> } }>(VOD_META_GQL, { id: vodId });
 		const video = data?.data?.video as
-			| { owner?: { login: string }; title?: string; createdAt?: string; lengthSeconds?: number }
-			| undefined;
+			{ owner?: { login: string }; title?: string; createdAt?: string; lengthSeconds?: number } | undefined;
 		if (!video) {
 			return { channel: '', title: null, createdAt: null, durationSeconds: null };
 		}

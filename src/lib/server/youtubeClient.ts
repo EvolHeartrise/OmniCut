@@ -74,10 +74,7 @@ export function getAuthUrl(): string {
 	return client.generateAuthUrl({
 		access_type: 'offline',
 		prompt: 'consent',
-		scope: [
-			'https://www.googleapis.com/auth/youtube.upload',
-			'https://www.googleapis.com/auth/youtube.readonly'
-		]
+		scope: ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly']
 	});
 }
 
@@ -102,9 +99,8 @@ export async function handleAuthCallback(code: string): Promise<YouTubeAccount> 
 
 	const channelId = channel.id!;
 	const channelName = channel.snippet?.title ?? 'Unknown';
-	const channelThumbnail = channel.snippet?.thumbnails?.medium?.url
-		?? channel.snippet?.thumbnails?.default?.url
-		?? undefined;
+	const channelThumbnail =
+		channel.snippet?.thumbnails?.medium?.url ?? channel.snippet?.thumbnails?.default?.url ?? undefined;
 
 	// Check if this channel is already connected
 	const existing = db.loadYouTubeAccountByChannelId(channelId);
@@ -329,11 +325,7 @@ export async function uploadVideo(
 }
 
 /** Add a video to a playlist. */
-export async function addToPlaylist(
-	accountId: string,
-	videoId: string,
-	playlistId: string
-): Promise<void> {
+export async function addToPlaylist(accountId: string, videoId: string, playlistId: string): Promise<void> {
 	const client = getOAuth2ClientForAccount(accountId);
 	const youtube = google.youtube({ version: 'v3', auth: client });
 

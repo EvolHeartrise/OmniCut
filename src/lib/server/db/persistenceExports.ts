@@ -32,8 +32,9 @@ export interface ExportRecord {
 }
 
 function mapExportRow(r: ExportRow): ExportRecord {
-	const clipEntries = parseJsonField<ClipEntry[] | undefined>(r.clip_entries, undefined)
-		?? parseJsonField<string[]>(r.clip_ids, [], `clip_ids for export ${r.id}`).map((clipId) => ({ clipId }));
+	const clipEntries =
+		parseJsonField<ClipEntry[] | undefined>(r.clip_entries, undefined) ??
+		parseJsonField<string[]>(r.clip_ids, [], `clip_ids for export ${r.id}`).map((clipId) => ({ clipId }));
 	const effectEntries = parseJsonField<EffectEntry[] | undefined>(r.effect_entries, undefined);
 	return {
 		id: r.id,
@@ -82,10 +83,10 @@ export function updateExportStatus(
 	const d = getDb();
 	if (status === 'pending') {
 		// Full reset — clear output, error, and completed_at
-		d.run(
-			`UPDATE exports SET status = ?, output_path = NULL, error = NULL, completed_at = NULL WHERE id = ?`,
-			[status, id]
-		);
+		d.run(`UPDATE exports SET status = ?, output_path = NULL, error = NULL, completed_at = NULL WHERE id = ?`, [
+			status,
+			id
+		]);
 	} else {
 		const completedAt = status === 'ready' || status === 'error' ? Math.floor(Date.now() / 1000) : null;
 		d.run(
@@ -113,4 +114,3 @@ export function deleteExport(id: string): void {
 	d.run('DELETE FROM youtube_uploads WHERE export_id = ?', [id]);
 	d.run('DELETE FROM exports WHERE id = ?', [id]);
 }
-

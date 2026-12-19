@@ -9,12 +9,18 @@ import type { ResolvedEffect } from './exporterTypes.js';
 /** Build an FFmpeg expression that applies an easing function to linear progress `p`. */
 export function ffmpegEasing(p: string, easing: EasingFunction): string {
 	switch (easing) {
-		case 'linear': return p;
-		case 'ease-in': return `(${p}*${p})`;
-		case 'ease-out': return `(1-(1-${p})*(1-${p}))`;
-		case 'ease-in-out': return `if(lt(${p},0.5),2*${p}*${p},1-2*(1-${p})*(1-${p}))`;
-		case 'bounce': return `(1+(1-${p})*(1-${p})*(2.5*${p}-1))`;
-		default: return p;
+		case 'linear':
+			return p;
+		case 'ease-in':
+			return `(${p}*${p})`;
+		case 'ease-out':
+			return `(1-(1-${p})*(1-${p}))`;
+		case 'ease-in-out':
+			return `if(lt(${p},0.5),2*${p}*${p},1-2*(1-${p})*(1-${p}))`;
+		case 'bounce':
+			return `(1+(1-${p})*(1-${p})*(2.5*${p}-1))`;
+		default:
+			return p;
 	}
 }
 
@@ -42,7 +48,19 @@ export function buildAnimatedOverlay(
 	// --- X expression ---
 	let xExpr = `${baseX}`;
 	const xIn = buildPositionAnim(anim.animIn, 'in', 'x', baseX, baseY, w, h, enableStart, inEnd, dur, anim.animInEasing);
-	const xOut = buildPositionAnim(anim.animOut, 'out', 'x', baseX, baseY, w, h, outStart, enableEnd, dur, anim.animOutEasing);
+	const xOut = buildPositionAnim(
+		anim.animOut,
+		'out',
+		'x',
+		baseX,
+		baseY,
+		w,
+		h,
+		outStart,
+		enableEnd,
+		dur,
+		anim.animOutEasing
+	);
 	if (xIn || xOut) {
 		const steady = `${baseX}`;
 		if (xIn && xOut) {
@@ -57,7 +75,19 @@ export function buildAnimatedOverlay(
 	// --- Y expression ---
 	let yExpr = `${baseY}`;
 	const yIn = buildPositionAnim(anim.animIn, 'in', 'y', baseX, baseY, w, h, enableStart, inEnd, dur, anim.animInEasing);
-	const yOut = buildPositionAnim(anim.animOut, 'out', 'y', baseX, baseY, w, h, outStart, enableEnd, dur, anim.animOutEasing);
+	const yOut = buildPositionAnim(
+		anim.animOut,
+		'out',
+		'y',
+		baseX,
+		baseY,
+		w,
+		h,
+		outStart,
+		enableEnd,
+		dur,
+		anim.animOutEasing
+	);
 	if (yIn || yOut) {
 		const steady = `${baseY}`;
 		if (yIn && yOut) {
@@ -82,18 +112,14 @@ export function buildAnimatedOverlay(
 			const p = `clip((t-${enableStart.toFixed(3)})/${dur.toFixed(3)},0,1)`;
 			const eased = ffmpegEasing(p, anim.animInEasing);
 			// grow: scale 0.3→1; shrink: scale 1.7→1
-			const inScale = anim.animIn === 'grow'
-				? `(0.3+0.7*${eased})`
-				: `(1.7-0.7*${eased})`;
+			const inScale = anim.animIn === 'grow' ? `(0.3+0.7*${eased})` : `(1.7-0.7*${eased})`;
 			pieces.push(`if(lt(t,${inEnd.toFixed(3)}),${inScale}`);
 		}
 		if (hasScaleOut) {
 			const p = `clip((t-${outStart.toFixed(3)})/${dur.toFixed(3)},0,1)`;
 			const eased = ffmpegEasing(p, anim.animOutEasing);
 			// grow: scale 1→1.7; shrink: scale 1→0.3
-			const outScale = anim.animOut === 'grow'
-				? `(1+0.7*${eased})`
-				: `(1-0.7*${eased})`;
+			const outScale = anim.animOut === 'grow' ? `(1+0.7*${eased})` : `(1-0.7*${eased})`;
 			if (hasScaleIn) {
 				pieces.push(`if(gt(t,${outStart.toFixed(3)}),${outScale},1)`);
 			} else {
@@ -152,7 +178,9 @@ export function buildAnimatedOverlay(
 		}
 	}
 
-	filterParts.push(`;[${prevLabel}][${inputForOverlay}]overlay=x='${xExpr}':y='${yExpr}':enable='between(t,${T0},${T1})'[${nextLabel}]`);
+	filterParts.push(
+		`;[${prevLabel}][${inputForOverlay}]overlay=x='${xExpr}':y='${yExpr}':enable='between(t,${T0},${T1})'[${nextLabel}]`
+	);
 
 	return filterParts.join('');
 }
@@ -165,9 +193,12 @@ function buildPositionAnim(
 	animType: OverlayAnimation,
 	phase: 'in' | 'out',
 	axis: 'x' | 'y',
-	baseX: number, baseY: number,
-	w: number, h: number,
-	phaseStart: number, phaseEnd: number,
+	baseX: number,
+	baseY: number,
+	w: number,
+	h: number,
+	phaseStart: number,
+	phaseEnd: number,
 	dur: number,
 	easing: EasingFunction
 ): string | null {

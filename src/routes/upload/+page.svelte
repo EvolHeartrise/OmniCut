@@ -182,9 +182,11 @@
 	// Fetch categories on mount (once)
 	$effect(() => {
 		if (configured && categories.length === 0) {
-			youtubeCategories({}).then((data) => {
-				categories = data.categories;
-			}).catch(() => {});
+			youtubeCategories({})
+				.then((data) => {
+					categories = data.categories;
+				})
+				.catch(() => {});
 		}
 	});
 
@@ -192,11 +194,13 @@
 	$effect(() => {
 		const acctId = selectedAccountId;
 		if (acctId) {
-			youtubePlaylists({ accountId: acctId }).then((data) => {
-				playlists = data.playlists;
-			}).catch(() => {
-				playlists = [];
-			});
+			youtubePlaylists({ accountId: acctId })
+				.then((data) => {
+					playlists = data.playlists;
+				})
+				.catch(() => {
+					playlists = [];
+				});
 		} else {
 			playlists = [];
 		}
@@ -207,7 +211,10 @@
 		uploading = true;
 		try {
 			const tags = tagsInput.trim()
-				? tagsInput.split(',').map((t) => t.trim()).filter(Boolean)
+				? tagsInput
+						.split(',')
+						.map((t) => t.trim())
+						.filter(Boolean)
 				: undefined;
 			await youtubeUploadCmd({
 				exportId: selectedExportId,
@@ -271,12 +278,18 @@
 
 	function statusInfo(status: string): { label: string; cls: string } {
 		switch (status) {
-			case 'complete': return { label: 'Complete', cls: 'status-complete' };
-			case 'uploading': return { label: 'Uploading', cls: 'status-uploading' };
-			case 'processing': return { label: 'Processing', cls: 'status-uploading' };
-			case 'pending': return { label: 'Pending', cls: 'status-pending' };
-			case 'error': return { label: 'Error', cls: 'status-error' };
-			default: return { label: status, cls: 'status-pending' };
+			case 'complete':
+				return { label: 'Complete', cls: 'status-complete' };
+			case 'uploading':
+				return { label: 'Uploading', cls: 'status-uploading' };
+			case 'processing':
+				return { label: 'Processing', cls: 'status-uploading' };
+			case 'pending':
+				return { label: 'Pending', cls: 'status-pending' };
+			case 'error':
+				return { label: 'Error', cls: 'status-error' };
+			default:
+				return { label: status, cls: 'status-pending' };
 		}
 	}
 
@@ -299,8 +312,9 @@
 YOUTUBE_CLIENT_SECRET=your-client-secret
 YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 				<p class="setup-hint">
-					Create a project in the <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>,
-					enable the YouTube Data API v3, and create OAuth 2.0 credentials.
+					Create a project in the <a href="https://console.cloud.google.com/" target="_blank" rel="noopener"
+						>Google Cloud Console</a
+					>, enable the YouTube Data API v3, and create OAuth 2.0 credentials.
 				</p>
 			</div>
 		{:else}
@@ -344,7 +358,9 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 							>
 								<span class="export-option-title">{exp.title}</span>
 								<span class="export-option-meta">
-									{exp.clipEntries.length} clip{exp.clipEntries.length !== 1 ? 's' : ''} &middot; {formatDate(exp.createdAt)}
+									{exp.clipEntries.length} clip{exp.clipEntries.length !== 1 ? 's' : ''} &middot; {formatDate(
+										exp.createdAt
+									)}
 								</span>
 							</button>
 						{/each}
@@ -373,7 +389,8 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 
 						<label class="form-label form-full">
 							Description
-							<textarea class="form-textarea" bind:value={description} placeholder="Video description" rows="3"></textarea>
+							<textarea class="form-textarea" bind:value={description} placeholder="Video description" rows="3"
+							></textarea>
 						</label>
 
 						<label class="form-label">
@@ -415,11 +432,7 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 						{/if}
 					</div>
 
-					<button
-						class="btn-upload"
-						onclick={handleUpload}
-						disabled={uploading || !title.trim() || !selectedAccountId}
-					>
+					<button class="btn-upload" onclick={handleUpload} disabled={uploading || !title.trim() || !selectedAccountId}>
 						{uploading ? 'Queuing...' : 'Upload to YouTube'}
 					</button>
 				</section>
@@ -563,7 +576,10 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 		margin: 0;
 	}
 
-	.accounts-section, .exports-section, .form-section, .history-section {
+	.accounts-section,
+	.exports-section,
+	.form-section,
+	.history-section {
 		margin-top: 20px;
 		padding-top: 20px;
 		border-top: 1px solid #2a2a4a;
@@ -705,7 +721,9 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 		grid-column: 1 / -1;
 	}
 
-	.form-input, .form-select, .form-textarea {
+	.form-input,
+	.form-select,
+	.form-textarea {
 		background: #0f0f23;
 		border: 1px solid #2a2a4a;
 		border-radius: 4px;
@@ -715,7 +733,9 @@ YOUTUBE_REDIRECT_URI=http://localhost:5173/api/youtube/callback</pre>
 		font-family: inherit;
 	}
 
-	.form-input:focus, .form-select:focus, .form-textarea:focus {
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
 		outline: none;
 		border-color: #7c3aed;
 	}

@@ -37,9 +37,7 @@ function parseAllSegments(playlistPath: string, recordingDir: string): SegmentIn
 
 /** Build concat demuxer file content with duration directives. */
 function buildConcatContent(segments: SegmentInfo[]): string {
-	return segments
-		.map((s) => `${ffmpegConcatEscape(s.file)}\nduration ${s.duration.toFixed(6)}`)
-		.join('\n');
+	return segments.map((s) => `${ffmpegConcatEscape(s.file)}\nduration ${s.duration.toFixed(6)}`).join('\n');
 }
 
 export interface RemuxResult {
@@ -68,14 +66,25 @@ export async function remuxRecording(recordingDir: string): Promise<RemuxResult>
 	try {
 		fs.writeFileSync(concatPath, buildConcatContent(segments));
 
-		await runFfmpeg([
-			'-f', 'concat', '-safe', '0',
-			'-fflags', '+genpts',
-			'-i', concatPath,
-			'-c', 'copy',
-			'-movflags', '+faststart',
-			'-y', mp4Path
-		], 2000);
+		await runFfmpeg(
+			[
+				'-f',
+				'concat',
+				'-safe',
+				'0',
+				'-fflags',
+				'+genpts',
+				'-i',
+				concatPath,
+				'-c',
+				'copy',
+				'-movflags',
+				'+faststart',
+				'-y',
+				mp4Path
+			],
+			2000
+		);
 
 		const probe = await probeMedia(mp4Path);
 		if (probe.width === 0 || probe.height === 0) {

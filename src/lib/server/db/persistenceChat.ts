@@ -34,13 +34,7 @@ interface HeatmapRow {
 
 export function saveChatMessage(streamId: string, msg: ChatMessage): void {
 	if (stmtSaveChatMessage) {
-		stmtSaveChatMessage.run(streamId, msg.username, msg.text, msg.timestamp, msg.color ?? null, msg.badges ?? null, msg.twitchId, msg.emotes ?? null);
-	} else {
-		const d = getDb();
-		d.run(`INSERT INTO chat_messages (stream_id, username, text, timestamp, color, badges, twitch_id, emotes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-			ON CONFLICT(twitch_id) DO UPDATE SET
-			  emotes = COALESCE(NULLIF(excluded.emotes, ''), emotes),
-			  badges = COALESCE(NULLIF(excluded.badges, ''), badges)`, [
+		stmtSaveChatMessage.run(
 			streamId,
 			msg.username,
 			msg.text,
@@ -49,7 +43,25 @@ export function saveChatMessage(streamId: string, msg: ChatMessage): void {
 			msg.badges ?? null,
 			msg.twitchId,
 			msg.emotes ?? null
-		]);
+		);
+	} else {
+		const d = getDb();
+		d.run(
+			`INSERT INTO chat_messages (stream_id, username, text, timestamp, color, badges, twitch_id, emotes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(twitch_id) DO UPDATE SET
+			  emotes = COALESCE(NULLIF(excluded.emotes, ''), emotes),
+			  badges = COALESCE(NULLIF(excluded.badges, ''), badges)`,
+			[
+				streamId,
+				msg.username,
+				msg.text,
+				msg.timestamp,
+				msg.color ?? null,
+				msg.badges ?? null,
+				msg.twitchId,
+				msg.emotes ?? null
+			]
+		);
 	}
 }
 
@@ -68,7 +80,16 @@ export function saveChatMessagesBatch(streamId: string, messages: ChatMessage[])
 	d.exec('BEGIN');
 	try {
 		for (const msg of messages) {
-			stmt.run(streamId, msg.username, msg.text, msg.timestamp, msg.color ?? null, msg.badges ?? null, msg.twitchId, msg.emotes ?? null);
+			stmt.run(
+				streamId,
+				msg.username,
+				msg.text,
+				msg.timestamp,
+				msg.color ?? null,
+				msg.badges ?? null,
+				msg.twitchId,
+				msg.emotes ?? null
+			);
 		}
 		d.exec('COMMIT');
 	} catch (err) {
@@ -109,10 +130,12 @@ export function loadChatMessagesInRange(
 	const base = `SELECT ${cols} FROM chat_messages WHERE stream_id = ? AND timestamp >= ? AND timestamp <= ?`;
 	const { clause, params: textParams } = buildTextFilter(query, regex);
 	// When limited, fetch the LAST N messages in the range (most recent, near the playhead)
-	const sql = cap > 0
-		? `SELECT * FROM (${base}${clause} ORDER BY timestamp DESC LIMIT ?) ORDER BY timestamp`
-		: `${base}${clause} ORDER BY timestamp`;
-	const params = cap > 0 ? [streamId, fromTime, toTime, ...textParams, cap] : [streamId, fromTime, toTime, ...textParams];
+	const sql =
+		cap > 0
+			? `SELECT * FROM (${base}${clause} ORDER BY timestamp DESC LIMIT ?) ORDER BY timestamp`
+			: `${base}${clause} ORDER BY timestamp`;
+	const params =
+		cap > 0 ? [streamId, fromTime, toTime, ...textParams, cap] : [streamId, fromTime, toTime, ...textParams];
 	return (d.query(sql).all(...params) as ChatRow[]).map(mapRow);
 }
 
@@ -135,9 +158,11 @@ export function loadChatHeatmap(streamId: string, bucketSeconds: number): Array<
 /** Load a single chat message by its Twitch message ID (uses unique index). */
 export function loadChatMessageByTwitchId(twitchId: string): (ChatMessage & { id: number; streamId: string }) | null {
 	const d = getDb();
-	const row = d.query(
-		'SELECT id, stream_id, username, text, timestamp, color, badges, twitch_id, emotes FROM chat_messages WHERE twitch_id = ?'
-	).get(twitchId) as ChatRow | null;
+	const row = d
+		.query(
+			'SELECT id, stream_id, username, text, timestamp, color, badges, twitch_id, emotes FROM chat_messages WHERE twitch_id = ?'
+		)
+		.get(twitchId) as ChatRow | null;
 	if (!row) return null;
 	return {
 		id: row.id,

@@ -302,8 +302,8 @@
 			class="filter-fav-btn"
 			class:active={filterFavourite}
 			onclick={() => (filterFavourite = !filterFavourite)}
-			title="Show favourites only"
-		>&#9733;</button>
+			title="Show favourites only">&#9733;</button
+		>
 		<!-- svelte-ignore a11y_label_has_associated_control -->
 		<label class="filter-group">
 			<span class="filter-label">After</span>
@@ -345,12 +345,19 @@
 						<button class="btn-create-video" onclick={createVideo} disabled={creatingVideo || selectedIds.size === 0}>
 							{creatingVideo ? 'Creating...' : `Create Video`}
 						</button>
-						<button class="btn-quick-export" onclick={createExport} disabled={exporting || selectedIds.size === 0} title="Create video and immediately queue export">
+						<button
+							class="btn-quick-export"
+							onclick={createExport}
+							disabled={exporting || selectedIds.size === 0}
+							title="Create video and immediately queue export"
+						>
 							{exporting ? 'Queueing...' : `Quick Export`}
 						</button>
 					</div>
 					{#if missingCamCount > 0}
-						<span class="cam-warning">{missingCamCount} clip{missingCamCount !== 1 ? 's' : ''} missing camera region</span>
+						<span class="cam-warning"
+							>{missingCamCount} clip{missingCamCount !== 1 ? 's' : ''} missing camera region</span
+						>
 					{/if}
 				{/if}
 			</div>
@@ -397,8 +404,7 @@
 										rows="2"
 										onkeydown={(e) => {
 											if (e.key === 'Escape') cancelEdit();
-										}}
-									></textarea>
+										}}></textarea>
 									<div class="edit-actions">
 										<button class="btn-sm btn-save" onclick={saveEdit}>Save</button>
 										<button class="btn-sm btn-cancel" onclick={cancelEdit}>Cancel</button>
@@ -433,14 +439,13 @@
 										class:fav-active={clip.favourite}
 										onclick={() => toggleFavourite(clip)}
 										title={clip.favourite ? 'Remove favourite' : 'Mark as favourite'}
-									>{clip.favourite ? '\u2605' : '\u2606'}</button>
+										>{clip.favourite ? '\u2605' : '\u2606'}</button
+									>
 									<button class="btn-icon" onclick={() => copyClipId(clip.id)} title="Copy clip ID"> ID </button>
 									<button class="btn-icon" onclick={() => togglePreview(clip)} title="Preview">
 										{isPreviewing ? '✕' : '▶'}
 									</button>
-									<a class="btn-icon btn-review" href="/review?clip={clip.id}" title="Edit in Review">
-										&#9881;
-									</a>
+									<a class="btn-icon btn-review" href="/review?clip={clip.id}" title="Edit in Review"> &#9881; </a>
 									<button class="btn-icon" onclick={() => startEdit(clip)} title="Edit"> &#9998; </button>
 									{#if clip.createdBy === 'ai'}
 										<button
@@ -923,7 +928,10 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		transition: color 0.15s, border-color 0.15s, background 0.15s;
+		transition:
+			color 0.15s,
+			border-color 0.15s,
+			background 0.15s;
 	}
 
 	.filter-fav-btn:hover {

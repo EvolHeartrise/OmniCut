@@ -190,12 +190,7 @@ export const getCensorTerms = query(async () => {
 /** Add a VOD stream. */
 export const addStreamCmd = command(
 	'unchecked',
-	async (args: {
-		channel: string;
-		language?: string | null;
-		vod?: boolean;
-		vodUrl?: string;
-	}) => {
+	async (args: { channel: string; language?: string | null; vod?: boolean; vodUrl?: string }) => {
 		if (args.vodUrl) {
 			const info = await addVodByUrl(args.vodUrl.trim(), args.language ?? null);
 			await getStreams().refresh();
@@ -300,7 +295,14 @@ export const deleteClipCmd = command('unchecked', async (args: { id: string }) =
 /** Save camera bounds for a channel at a specific timestamp. */
 export const saveCameraBoundsCmd = command(
 	'unchecked',
-	async (args: { channel: string; timestamp: number; camX: number; camY: number; camW: number; camH: number }): Promise<CameraBoundsEntry> => {
+	async (args: {
+		channel: string;
+		timestamp: number;
+		camX: number;
+		camY: number;
+		camW: number;
+		camH: number;
+	}): Promise<CameraBoundsEntry> => {
 		return dbSaveCameraBounds(args.channel, args.timestamp, args.camX, args.camY, args.camW, args.camH);
 	}
 );
@@ -314,12 +316,9 @@ export const getCameraBounds = query(
 );
 
 /** Delete a camera bounds entry by ID. */
-export const deleteCameraBoundsCmd = command(
-	'unchecked',
-	async (args: { id: number }) => {
-		dbDeleteCameraBounds(args.id);
-	}
-);
+export const deleteCameraBoundsCmd = command('unchecked', async (args: { id: number }) => {
+	dbDeleteCameraBounds(args.id);
+});
 
 /** Load all camera bounds entries for a channel. */
 export const loadCameraBoundsForChannel = query(
@@ -389,34 +388,36 @@ export const getVideoById = query('unchecked', async (args: { id: string }): Pro
 // ---------------------------------------------------------------------------
 
 /** Create a new video composition. */
-export const createVideoCmd = command('unchecked', async (args: {
-	clipIds: string[];
-	title: string;
-	description?: string;
-}): Promise<VideoRecord> => {
-	const clipEntries: ClipEntry[] = args.clipIds.map((clipId) => ({ clipId }));
-	return smCreateVideo({
-		title: args.title,
-		description: args.description,
-		clipEntries
-	});
-});
+export const createVideoCmd = command(
+	'unchecked',
+	async (args: { clipIds: string[]; title: string; description?: string }): Promise<VideoRecord> => {
+		const clipEntries: ClipEntry[] = args.clipIds.map((clipId) => ({ clipId }));
+		return smCreateVideo({
+			title: args.title,
+			description: args.description,
+			clipEntries
+		});
+	}
+);
 
 /** Update a video composition. */
-export const updateVideoCmd = command('unchecked', async (args: {
-	id: string;
-	title?: string;
-	description?: string;
-	clipEntries?: ClipEntry[];
-	effectEntries?: EffectEntry[];
-}): Promise<VideoRecord> => {
-	const updates: Partial<Pick<VideoRecord, 'title' | 'description' | 'clipEntries' | 'effectEntries'>> = {};
-	if (args.title !== undefined) updates.title = args.title;
-	if (args.description !== undefined) updates.description = args.description;
-	if (args.clipEntries !== undefined) updates.clipEntries = args.clipEntries;
-	if (args.effectEntries !== undefined) updates.effectEntries = args.effectEntries;
-	return smUpdateVideo(args.id, updates);
-});
+export const updateVideoCmd = command(
+	'unchecked',
+	async (args: {
+		id: string;
+		title?: string;
+		description?: string;
+		clipEntries?: ClipEntry[];
+		effectEntries?: EffectEntry[];
+	}): Promise<VideoRecord> => {
+		const updates: Partial<Pick<VideoRecord, 'title' | 'description' | 'clipEntries' | 'effectEntries'>> = {};
+		if (args.title !== undefined) updates.title = args.title;
+		if (args.description !== undefined) updates.description = args.description;
+		if (args.clipEntries !== undefined) updates.clipEntries = args.clipEntries;
+		if (args.effectEntries !== undefined) updates.effectEntries = args.effectEntries;
+		return smUpdateVideo(args.id, updates);
+	}
+);
 
 /** Delete a video composition. */
 export const deleteVideoCmd = command('unchecked', async (args: { id: string }) => {
@@ -575,17 +576,20 @@ export const uploadOverlayAudioCmd = command('unchecked', async (args: { data: s
 	// Probe duration via ffprobe
 	let duration = 0;
 	try {
-		const proc = Bun.spawn(
-			['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration', '-of', 'json', filePath],
-			{ stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' }
-		);
+		const proc = Bun.spawn(['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration', '-of', 'json', filePath], {
+			stdin: 'ignore',
+			stdout: 'pipe',
+			stderr: 'pipe'
+		});
 		const stdout = await new Response(proc.stdout).text();
 		const code = await proc.exited;
 		if (code === 0) {
 			const data = JSON.parse(stdout);
 			duration = parseFloat(data.format?.duration) || 0;
 		}
-	} catch { /* fallback to 0 */ }
+	} catch {
+		/* fallback to 0 */
+	}
 
 	return { id: `${id}${ext}`, duration };
 });

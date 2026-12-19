@@ -197,7 +197,9 @@ const sevenTV = createCachedProvider({
 				const url = buildSevenTVUrl(emote);
 				if (url) map.set(emote.name, url);
 			}
-		} catch { /* optional */ }
+		} catch {
+			/* optional */
+		}
 		return map;
 	},
 	async fetchChannel(twitchUserId: string) {
@@ -210,7 +212,9 @@ const sevenTV = createCachedProvider({
 				const url = buildSevenTVUrl(emote);
 				if (url) map.set(emote.name, url);
 			}
-		} catch { /* optional */ }
+		} catch {
+			/* optional */
+		}
 		return map;
 	}
 });
@@ -233,7 +237,9 @@ const bttv = createCachedProvider({
 			for (const e of (await res.json()) as BTTVEmote[]) {
 				map.set(e.code, `https://cdn.betterttv.net/emote/${e.id}/1x`);
 			}
-		} catch { /* optional */ }
+		} catch {
+			/* optional */
+		}
 		return map;
 	},
 	async fetchChannel(twitchUserId: string) {
@@ -245,7 +251,9 @@ const bttv = createCachedProvider({
 			for (const e of [...(data?.channelEmotes ?? []), ...(data?.sharedEmotes ?? [])] as BTTVEmote[]) {
 				map.set(e.code, `https://cdn.betterttv.net/emote/${e.id}/1x`);
 			}
-		} catch { /* optional */ }
+		} catch {
+			/* optional */
+		}
 		return map;
 	}
 });
@@ -281,14 +289,18 @@ const ffz = createCachedProvider({
 			const res = await fetch('https://api.frankerfacez.com/v1/set/global');
 			if (!res.ok) return new Map();
 			return parseFfzSets(await res.json());
-		} catch { return new Map(); }
+		} catch {
+			return new Map();
+		}
 	},
 	async fetchChannel(login: string) {
 		try {
 			const res = await fetch(`https://api.frankerfacez.com/v1/room/${login.toLowerCase()}`);
 			if (!res.ok) return new Map();
 			return parseFfzSets(await res.json());
-		} catch { return new Map(); }
+		} catch {
+			return new Map();
+		}
 	}
 });
 

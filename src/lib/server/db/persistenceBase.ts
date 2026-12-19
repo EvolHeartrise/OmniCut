@@ -42,7 +42,9 @@ function loadRegexExtension(database: Database): void {
 		database.loadExtension(extPath.replace(/\.(dll|dylib|so)$/, ''));
 		console.log(`[persistence] Loaded sqlite-regex extension from ${filename}`);
 	} catch (err) {
-		console.warn(`[persistence] Failed to load sqlite-regex extension: ${err instanceof Error ? err.message : String(err)}`);
+		console.warn(
+			`[persistence] Failed to load sqlite-regex extension: ${err instanceof Error ? err.message : String(err)}`
+		);
 	}
 }
 
@@ -256,14 +258,18 @@ export async function initDatabase(): Promise<void> {
 		'ALTER TABLE streams ADD COLUMN remuxed INTEGER NOT NULL DEFAULT 0'
 	];
 	for (const sql of migrations) {
-		try { db.exec(sql); } catch { /* column already exists */ }
+		try {
+			db.exec(sql);
+		} catch {
+			/* column already exists */
+		}
 	}
 
 	// Migrate existing exports to videos (one-time)
 	try {
-		const unmigrated = db.query(
-			`SELECT * FROM exports WHERE video_id IS NULL AND clip_ids IS NOT NULL`
-		).all() as ExportRow[];
+		const unmigrated = db
+			.query(`SELECT * FROM exports WHERE video_id IS NULL AND clip_ids IS NOT NULL`)
+			.all() as ExportRow[];
 		if (unmigrated.length > 0) {
 			const insertVideo = db.prepare(
 				`INSERT INTO videos (id, title, description, clip_entries, format, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -273,7 +279,15 @@ export async function initDatabase(): Promise<void> {
 				const videoId = newVideoId();
 				const clipIds = parseJsonField<string[]>(exp.clip_ids, []);
 				const clipEntries: ClipEntry[] = clipIds.map((clipId) => ({ clipId }));
-				insertVideo.run(videoId, exp.title, exp.description, JSON.stringify(clipEntries), 'mobile_short', exp.created_at, exp.created_at);
+				insertVideo.run(
+					videoId,
+					exp.title,
+					exp.description,
+					JSON.stringify(clipEntries),
+					'mobile_short',
+					exp.created_at,
+					exp.created_at
+				);
 				linkExport.run(videoId, exp.id);
 			}
 			console.log(`[persistence] Migrated ${unmigrated.length} exports to videos`);
@@ -289,9 +303,13 @@ export async function initDatabase(): Promise<void> {
 		'ALTER TABLE clip_regions DROP COLUMN cam_w',
 		'ALTER TABLE clip_regions DROP COLUMN cam_h',
 		'ALTER TABLE exports DROP COLUMN vertical_layout',
-		'ALTER TABLE videos DROP COLUMN vertical_layout',
+		'ALTER TABLE videos DROP COLUMN vertical_layout'
 	]) {
-		try { db.exec(sql); } catch { /* column already dropped or never existed */ }
+		try {
+			db.exec(sql);
+		} catch {
+			/* column already dropped or never existed */
+		}
 	}
 
 	// Initialize prepared statements in domain modules

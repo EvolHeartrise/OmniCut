@@ -14,7 +14,10 @@ export function registerClipTools(server: ToolRegistrar): void {
 		'get_clips',
 		'Get clips by ID or filter. No arguments returns all.',
 		{
-			ids: z.union([z.string(), z.array(z.string())]).optional().describe('Clip ID or array of IDs'),
+			ids: z
+				.union([z.string(), z.array(z.string())])
+				.optional()
+				.describe('Clip ID or array of IDs'),
 			streamId: z.string().optional(),
 			channel: z.string().optional().describe('Filter by channel (case-insensitive)'),
 			after: z.string().optional().describe('Clips ending after this ISO 8601 datetime'),
@@ -93,14 +96,20 @@ export function registerClipTools(server: ToolRegistrar): void {
 		streamId: z.string().optional().describe('Required for new clips'),
 		startTime: z.number().optional(),
 		endTime: z.number().optional(),
-		timeFormat: z.enum(['master', 'local']).optional().default('master').describe('"master" (epoch) or "local" (stream-relative)'),
+		timeFormat: z
+			.enum(['master', 'local'])
+			.optional()
+			.default('master')
+			.describe('"master" (epoch) or "local" (stream-relative)'),
 		title: z.string().optional(),
 		notes: z.string().optional()
 	});
 
 	type ClipInput = z.infer<typeof clipSchema>;
 
-	function upsertOneClip(input: ClipInput): { ok: true; id: string; action: string; duration: number; channel: string } | { ok: false; error: string } {
+	function upsertOneClip(
+		input: ClipInput
+	): { ok: true; id: string; action: string; duration: number; channel: string } | { ok: false; error: string } {
 		const { id, streamId, startTime, endTime, timeFormat, title, notes } = input;
 		const existing = id ? getAllClipRegions().find((c) => c.id === id) : undefined;
 
@@ -129,10 +138,16 @@ export function registerClipTools(server: ToolRegistrar): void {
 		const streamEndEpoch = stream.durationSeconds ? streamStartEpoch + stream.durationSeconds : null;
 
 		if (newStart < streamStartEpoch) {
-			return { ok: false, error: `Clip startTime (${new Date(newStart * 1000).toISOString()}) is before stream start (${new Date(stream.startedAt).toISOString()}).` };
+			return {
+				ok: false,
+				error: `Clip startTime (${new Date(newStart * 1000).toISOString()}) is before stream start (${new Date(stream.startedAt).toISOString()}).`
+			};
 		}
 		if (streamEndEpoch && newEnd > streamEndEpoch + 60) {
-			return { ok: false, error: `Clip endTime (${new Date(newEnd * 1000).toISOString()}) is after stream end (${new Date(streamEndEpoch * 1000).toISOString()}).` };
+			return {
+				ok: false,
+				error: `Clip endTime (${new Date(newEnd * 1000).toISOString()}) is after stream end (${new Date(streamEndEpoch * 1000).toISOString()}).`
+			};
 		}
 
 		const clipData = {
@@ -153,7 +168,13 @@ export function registerClipTools(server: ToolRegistrar): void {
 			resolvedId = created.id;
 		}
 
-		return { ok: true, id: resolvedId, action: existing ? 'updated' : 'created', duration: Math.round(newEnd - newStart), channel: stream.channel };
+		return {
+			ok: true,
+			id: resolvedId,
+			action: existing ? 'updated' : 'created',
+			duration: Math.round(newEnd - newStart),
+			channel: stream.channel
+		};
 	}
 
 	server.tool(
@@ -163,13 +184,16 @@ export function registerClipTools(server: ToolRegistrar): void {
 		async (params) => {
 			const batch: ClipInput[] = params.clips;
 			const results: string[] = [];
-			let created = 0, updated = 0, errors = 0;
+			let created = 0,
+				updated = 0,
+				errors = 0;
 
 			for (let i = 0; i < batch.length; i++) {
 				try {
 					const result = upsertOneClip(batch[i]);
 					if (result.ok === true) {
-						if (result.action === 'created') created++; else updated++;
+						if (result.action === 'created') created++;
+						else updated++;
 						results.push(`${result.action} ${result.id} (${result.duration}s on "${result.channel}")`);
 					} else {
 						errors++;
@@ -181,16 +205,27 @@ export function registerClipTools(server: ToolRegistrar): void {
 				}
 			}
 
-			const summary = [created > 0 && `${created} created`, updated > 0 && `${updated} updated`, errors > 0 && `${errors} failed`].filter(Boolean).join(', ');
+			const summary = [
+				created > 0 && `${created} created`,
+				updated > 0 && `${updated} updated`,
+				errors > 0 && `${errors} failed`
+			]
+				.filter(Boolean)
+				.join(', ');
 
 			return {
 				isError: errors > 0 && created === 0 && updated === 0,
-				content: [{
-					type: 'text' as const,
-					text: batch.length === 1
-						? (errors > 0 ? results[0] : `Clip ${results[0]}`)
-						: `${summary}\n${results.join('\n')}`
-				}]
+				content: [
+					{
+						type: 'text' as const,
+						text:
+							batch.length === 1
+								? errors > 0
+									? results[0]
+									: `Clip ${results[0]}`
+								: `${summary}\n${results.join('\n')}`
+					}
+				]
 			};
 		}
 	);

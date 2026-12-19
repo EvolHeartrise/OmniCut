@@ -8,10 +8,7 @@ export function loadAllCensorTerms(): string[] {
 
 export function addCensorTerm(term: string): void {
 	const d = getDb();
-	d.run(
-		'INSERT OR IGNORE INTO censor_terms (term) VALUES (?)',
-		[term.trim().toLowerCase()]
-	);
+	d.run('INSERT OR IGNORE INTO censor_terms (term) VALUES (?)', [term.trim().toLowerCase()]);
 }
 
 export function removeCensorTerm(term: string): void {

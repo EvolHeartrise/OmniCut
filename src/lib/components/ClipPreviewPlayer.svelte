@@ -39,11 +39,19 @@
 		// Wait for DOM
 		requestAnimationFrame(() => {
 			if (!videoEl || !_bounds) return;
-			if (hls) { hls.destroy(); hls = null; }
+			if (hls) {
+				hls.destroy();
+				hls = null;
+			}
 
 			const url = `/hls/${_clip.streamId}/playlist.m3u8`;
 			hls = setupHls(Hls, videoEl, url, _bounds.localStart, () => {
-				videoEl!.play().then(() => { playing = true; }).catch(() => {});
+				videoEl!
+					.play()
+					.then(() => {
+						playing = true;
+					})
+					.catch(() => {});
 			});
 		});
 	});
@@ -60,7 +68,10 @@
 			videoEl.currentTime = localStart;
 			progress = 0;
 			currentTimeText = '0:00';
-			if (playing) { videoEl.pause(); playing = false; }
+			if (playing) {
+				videoEl.pause();
+				playing = false;
+			}
 		} else if (videoEl.currentTime < localStart) {
 			videoEl.currentTime = localStart;
 			progress = 0;
@@ -75,7 +86,10 @@
 	// Cleanup on unmount
 	$effect(() => {
 		return () => {
-			if (hls) { hls.destroy(); hls = null; }
+			if (hls) {
+				hls.destroy();
+				hls = null;
+			}
 		};
 	});
 
@@ -100,7 +114,11 @@
 
 	function togglePlay() {
 		if (!videoEl) return;
-		if (playing) { videoEl.pause(); } else { videoEl.play().catch(() => {}); }
+		if (playing) {
+			videoEl.pause();
+		} else {
+			videoEl.play().catch(() => {});
+		}
 		playing = !playing;
 	}
 
@@ -114,7 +132,10 @@
 	}
 
 	function handleSeekCommit() {
-		if (!videoEl || !bounds) { isSeeking = false; return; }
+		if (!videoEl || !bounds) {
+			isSeeking = false;
+			return;
+		}
 		const { localStart, localEnd } = bounds;
 		videoEl.currentTime = localStart + progress * (localEnd - localStart);
 		isSeeking = false;
@@ -123,12 +144,7 @@
 
 <div class="preview-container">
 	<!-- svelte-ignore a11y_media_has_caption -->
-	<video
-		bind:this={videoEl}
-		ontimeupdate={handleTimeUpdate}
-		playsinline
-		class="preview-video"
-	></video>
+	<video bind:this={videoEl} ontimeupdate={handleTimeUpdate} playsinline class="preview-video"></video>
 	<div class="preview-controls">
 		<button class="btn-ctl" onclick={togglePlay}>
 			{playing ? '\u23F8' : '\u25B6'}

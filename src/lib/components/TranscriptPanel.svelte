@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { masterTime, seekRequest, streams, syncOffsets, transcriptions, type TranscriptionEntry, type ClipRegion } from '$lib/stores/streams.js';
+	import {
+		masterTime,
+		seekRequest,
+		streams,
+		syncOffsets,
+		transcriptions,
+		type TranscriptionEntry,
+		type ClipRegion
+	} from '$lib/stores/streams.js';
 	import { createPanelQueryState } from '$lib/panelQueryRanges.svelte.js';
 	import { getMultiStreamTranscriptions } from '$lib/streams.remote';
 	import { formatTime, formatDuration } from '$lib/utils.js';

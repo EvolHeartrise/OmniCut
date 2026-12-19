@@ -99,7 +99,6 @@
 		}
 	}
 
-
 	async function handleReexport(id: string) {
 		try {
 			await reexportCmd({ id });
@@ -133,7 +132,6 @@
 		const stream = $streams.find((s) => s.id === clip.streamId);
 		return getClipLocalBounds(clip, stream, $syncOffsets[clip.streamId] || 0);
 	}
-
 
 	function getClipDuration(clip: ClipRegion): number {
 		return clip.endTime - clip.startTime;
@@ -198,7 +196,12 @@
 		const localStart = clip.startTime - anchor + offset;
 
 		previewHls = setupHls(Hls, previewVideoEl, url, localStart, () => {
-			previewVideoEl!.play().then(() => { previewPlaying = true; }).catch(() => {});
+			previewVideoEl!
+				.play()
+				.then(() => {
+					previewPlaying = true;
+				})
+				.catch(() => {});
 		});
 	}
 
@@ -365,7 +368,9 @@
 							<span class="export-item-title">{exp.title}</span>
 							{#if exp.videoId}
 								{@const linkedVideo = $videos.find((v) => v.id === exp.videoId)}
-								<a class="btn-video-link" href="/videos/{exp.videoId}" title={linkedVideo?.title ?? 'Video'}>{linkedVideo?.title ?? 'Video'}</a>
+								<a class="btn-video-link" href="/videos/{exp.videoId}" title={linkedVideo?.title ?? 'Video'}
+									>{linkedVideo?.title ?? 'Video'}</a
+								>
 							{/if}
 							<div class="export-item-actions">
 								{#if exp.clipEntries.length > 0}

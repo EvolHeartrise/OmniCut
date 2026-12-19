@@ -43,8 +43,7 @@ export function buildZoomPanFilter(
 		const T1 = (trimStart + zp.localEnd + 1 / fps).toFixed(3);
 		const dur = zp.localEnd - zp.localStart;
 
-		const isStatic = zp.startScale === zp.endScale &&
-			zp.startX === zp.endX && zp.startY === zp.endY;
+		const isStatic = zp.startScale === zp.endScale && zp.startX === zp.endX && zp.startY === zp.endY;
 
 		if (isStatic && zp.startScale <= 1) {
 			// No-op: scale <= 1 with no animation — skip
@@ -73,7 +72,8 @@ export function buildZoomPanFilter(
 			const cxExpr = `if(between(t,${T0},${T1}),${cropX},0)`;
 			const cyExpr = `if(between(t,${T0},${T1}),${cropY},0)`;
 
-			filterGraph += `;[${prevLabel}]scale=w='${swExpr}':h='${shExpr}':eval=frame:flags=bilinear,` +
+			filterGraph +=
+				`;[${prevLabel}]scale=w='${swExpr}':h='${shExpr}':eval=frame:flags=bilinear,` +
 				`crop=${outW}:${outH}:x='${cxExpr}':y='${cyExpr}',setsar=1[${nextLabel}]`;
 		} else {
 			// Animated zoom: per-frame scale + crop with easing.
@@ -81,9 +81,10 @@ export function buildZoomPanFilter(
 			const ep = ffmpegEasing(p, zp.easing);
 
 			// Interpolate scale factor
-			const scaleExpr = zp.startScale === zp.endScale
-				? `${zp.startScale}`
-				: `(${zp.startScale}+${(zp.endScale - zp.startScale).toFixed(6)}*${ep})`;
+			const scaleExpr =
+				zp.startScale === zp.endScale
+					? `${zp.startScale}`
+					: `(${zp.startScale}+${(zp.endScale - zp.startScale).toFixed(6)}*${ep})`;
 
 			// Scale up: multiply input dimensions by zoom factor.
 			// Use trunc(x/2)*2 to ensure even dimensions for yuv420p.
@@ -91,12 +92,10 @@ export function buildZoomPanFilter(
 			const shExpr = `if(between(t,${T0},${T1}),trunc(ih*${scaleExpr}/2)*2,ih)`;
 
 			// Interpolate pan positions
-			const panXExpr = zp.startX === zp.endX
-				? `${zp.startX}`
-				: `(${zp.startX}+${(zp.endX - zp.startX).toFixed(6)}*${ep})`;
-			const panYExpr = zp.startY === zp.endY
-				? `${zp.startY}`
-				: `(${zp.startY}+${(zp.endY - zp.startY).toFixed(6)}*${ep})`;
+			const panXExpr =
+				zp.startX === zp.endX ? `${zp.startX}` : `(${zp.startX}+${(zp.endX - zp.startX).toFixed(6)}*${ep})`;
+			const panYExpr =
+				zp.startY === zp.endY ? `${zp.startY}` : `(${zp.startY}+${(zp.endY - zp.startY).toFixed(6)}*${ep})`;
 
 			// Crop position: center viewport at (panX, panY) in original frame.
 			// In scaled frame: center = panX * outW * scale, cropX = center - outW/2.
@@ -106,7 +105,8 @@ export function buildZoomPanFilter(
 			const cxExpr = `if(between(t,${T0},${T1}),clip(${panXExpr}*${scaleExpr}*${outW}-${halfW},0,(${scaleExpr}-1)*${outW}),0)`;
 			const cyExpr = `if(between(t,${T0},${T1}),clip(${panYExpr}*${scaleExpr}*${outH}-${halfH},0,(${scaleExpr}-1)*${outH}),0)`;
 
-			filterGraph += `;[${prevLabel}]scale=w='${swExpr}':h='${shExpr}':eval=frame:flags=bilinear,` +
+			filterGraph +=
+				`;[${prevLabel}]scale=w='${swExpr}':h='${shExpr}':eval=frame:flags=bilinear,` +
 				`crop=${outW}:${outH}:x='${cxExpr}':y='${cyExpr}',setsar=1[${nextLabel}]`;
 		}
 

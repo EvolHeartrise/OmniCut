@@ -17,13 +17,19 @@ export async function extractFrame(recordingDir: string, localTimestamp: number,
 	}
 
 	const args = [
-		'-ss', localTimestamp.toFixed(3),
-		'-i', mp4Path,
-		'-frames:v', '1',
+		'-ss',
+		localTimestamp.toFixed(3),
+		'-i',
+		mp4Path,
+		'-frames:v',
+		'1',
 		...(vf ? ['-vf', vf] : []),
-		'-f', 'image2pipe',
-		'-c:v', 'mjpeg',
-		'-q:v', '3',
+		'-f',
+		'image2pipe',
+		'-c:v',
+		'mjpeg',
+		'-q:v',
+		'3',
 		'pipe:1'
 	];
 

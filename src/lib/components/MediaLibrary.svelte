@@ -28,9 +28,7 @@
 	let sortKey = $state<SortKey>('date');
 	let sortAsc = $state(false);
 
-	let uniqueChannels = $derived(
-		[...new Set($streams.map((s) => s.channel))].sort()
-	);
+	let uniqueChannels = $derived([...new Set($streams.map((s) => s.channel))].sort());
 
 	let filtered = $derived.by(() => {
 		let list = [...$streams];
@@ -162,7 +160,9 @@
 						<th class="th-title">Title</th>
 						<th class="th-sortable th-right" onclick={() => toggleSort('size')}>Size{sortIndicator('size')}</th>
 						<th class="th-sortable th-right" onclick={() => toggleSort('chat')}>Chat{sortIndicator('chat')}</th>
-						<th class="th-sortable th-right" onclick={() => toggleSort('transcripts')}>Trans.{sortIndicator('transcripts')}</th>
+						<th class="th-sortable th-right" onclick={() => toggleSort('transcripts')}
+							>Trans.{sortIndicator('transcripts')}</th
+						>
 						<th class="th-sortable th-right" onclick={() => toggleSort('clips')}>Clips{sortIndicator('clips')}</th>
 						<th class="th-sortable" onclick={() => toggleSort('date')}>Date{sortIndicator('date')}</th>
 						<th class="th-actions">Actions</th>
@@ -181,25 +181,45 @@
 								{stream.streamTitle || ''}
 							</td>
 							<td class="cell-right">{formatBytes(stream.diskUsageBytes)}</td>
-							<td class="cell-right cell-chat">{stream.chatMessageCount > 0 ? stream.chatMessageCount.toLocaleString() : ''}</td>
-							<td class="cell-right cell-transcript">{stream.transcriptionCount > 0 ? stream.transcriptionCount.toLocaleString() : ''}</td>
+							<td class="cell-right cell-chat"
+								>{stream.chatMessageCount > 0 ? stream.chatMessageCount.toLocaleString() : ''}</td
+							>
+							<td class="cell-right cell-transcript"
+								>{stream.transcriptionCount > 0 ? stream.transcriptionCount.toLocaleString() : ''}</td
+							>
 							<td class="cell-right cell-clips">{clipCounts[stream.id] || ''}</td>
 							<td class="cell-date">{formatDate(stream.startedAt)}</td>
 							<td class="cell-actions">
 								{#if stream.status === 'capturing'}
-									<button class="btn-action btn-stop" onclick={() => stopStream(stream.id)} title="Stop downloading">Stop</button>
+									<button class="btn-action btn-stop" onclick={() => stopStream(stream.id)} title="Stop downloading"
+										>Stop</button
+									>
 								{/if}
 								{#if stream.status === 'remuxing'}
 									<span class="status-text">Remuxing...</span>
 								{/if}
 								{#if stream.status === 'stopped'}
 									{#if stream.platform === 'twitch'}
-										<button class="btn-action btn-resume" onclick={() => resumeVodStream(stream.id)} title="Resume VOD download">Resume</button>
+										<button
+											class="btn-action btn-resume"
+											onclick={() => resumeVodStream(stream.id)}
+											title="Resume VOD download">Resume</button
+										>
 									{/if}
 									{#if stream.platform === 'twitch'}
-										<button class="btn-action btn-refetch" onclick={() => refetchVodChat(stream.id)} title={stream.chatComplete ? 'Re-download chat (merges with existing)' : 'Download chat from Twitch'}>{stream.chatComplete ? 'Re-dl Chat' : 'Dl Chat'}</button>
+										<button
+											class="btn-action btn-refetch"
+											onclick={() => refetchVodChat(stream.id)}
+											title={stream.chatComplete
+												? 'Re-download chat (merges with existing)'
+												: 'Download chat from Twitch'}>{stream.chatComplete ? 'Re-dl Chat' : 'Dl Chat'}</button
+										>
 									{/if}
-									<button class="btn-action btn-retranscribe" onclick={() => retranscribeStream(stream.id)} title="Re-transcribe entire recording">Transcribe</button>
+									<button
+										class="btn-action btn-retranscribe"
+										onclick={() => retranscribeStream(stream.id)}
+										title="Re-transcribe entire recording">Transcribe</button
+									>
 								{/if}
 								<button
 									class="btn-delete"

@@ -23,7 +23,7 @@ export interface CameraBoundsEntry {
 
 /** An effect placed on the composition timeline. */
 export interface EffectEntry {
-	id: string;               // unique ID (nanoid)
+	id: string; // unique ID (nanoid)
 	type: 'chat-message' | 'twitch-chat' | 'subtitle' | 'image' | 'audio' | 'view' | 'zoom-pan' | 'silence';
 	/** Composition-time start (seconds from composition start). */
 	startTime: number;
@@ -133,29 +133,17 @@ export interface EffectEntry {
 	animOutEasing?: EasingFunction;
 	/** Optional drop shadow for overlay effects. */
 	shadow?: {
-		color: string;      // CSS color, e.g. 'rgba(0,0,0,0.8)'
-		blur: number;       // blur radius in pixels
-		offsetX: number;    // horizontal offset in pixels
-		offsetY: number;    // vertical offset in pixels
+		color: string; // CSS color, e.g. 'rgba(0,0,0,0.8)'
+		blur: number; // blur radius in pixels
+		offsetX: number; // horizontal offset in pixels
+		offsetY: number; // vertical offset in pixels
 	};
 }
 
 export type OverlayAnimation =
-	| 'none'
-	| 'fade'
-	| 'grow'
-	| 'shrink'
-	| 'slide-up'
-	| 'slide-down'
-	| 'slide-left'
-	| 'slide-right';
+	'none' | 'fade' | 'grow' | 'shrink' | 'slide-up' | 'slide-down' | 'slide-left' | 'slide-right';
 
-export type EasingFunction =
-	| 'linear'
-	| 'ease-in'
-	| 'ease-out'
-	| 'ease-in-out'
-	| 'bounce';
+export type EasingFunction = 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out' | 'bounce';
 
 /** Per-clip entry in a video composition. */
 export interface ClipEntry {

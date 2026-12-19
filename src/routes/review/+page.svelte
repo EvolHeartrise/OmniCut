@@ -23,9 +23,7 @@
 
 	// --- URL-targeted clip (e.g. /review?clip=123) ---
 	let urlClipId = $derived(page.url.searchParams.get('clip'));
-	let urlClip = $derived<ClipRegion | null>(
-		urlClipId ? $clipRegions.find((c) => c.id === urlClipId) ?? null : null
-	);
+	let urlClip = $derived<ClipRegion | null>(urlClipId ? ($clipRegions.find((c) => c.id === urlClipId) ?? null) : null);
 
 	// --- AI review queue (oldest AI clip first) ---
 	let aiClips = $derived(
@@ -80,7 +78,14 @@
 			case 'set-cam-bounds':
 				// Undo cam bounds set → restore previous bounds (or delete if none)
 				if (entry.before) {
-					saveCameraBounds(entry.before.channel, entry.before.timestamp, entry.before.camX, entry.before.camY, entry.before.camW, entry.before.camH);
+					saveCameraBounds(
+						entry.before.channel,
+						entry.before.timestamp,
+						entry.before.camX,
+						entry.before.camY,
+						entry.before.camW,
+						entry.before.camH
+					);
 					resolvedCamBounds = entry.before;
 				} else if (resolvedCamBounds) {
 					removeCameraBounds(resolvedCamBounds.id);
@@ -89,7 +94,14 @@
 				break;
 			case 'delete-cam-bounds':
 				// Undo cam bounds delete → restore
-				saveCameraBounds(entry.before.channel, entry.before.timestamp, entry.before.camX, entry.before.camY, entry.before.camW, entry.before.camH);
+				saveCameraBounds(
+					entry.before.channel,
+					entry.before.timestamp,
+					entry.before.camX,
+					entry.before.camY,
+					entry.before.camW,
+					entry.before.camH
+				);
 				resolvedCamBounds = entry.before;
 				break;
 		}
@@ -149,7 +161,6 @@
 		});
 	}
 
-
 	function getClipLocalBounds(clip: ClipRegion): { localStart: number; localEnd: number } | null {
 		const stream = $streams.find((s) => s.id === clip.streamId);
 		if (!stream) return null;
@@ -157,7 +168,6 @@
 		const anchor = stream.startedAt / 1000;
 		return { localStart: clip.startTime - anchor + offset, localEnd: clip.endTime - anchor + offset };
 	}
-
 
 	// --- Player setup ---
 	function setupPlayer(clip: ClipRegion) {
@@ -177,7 +187,13 @@
 
 		hls = setupHls(Hls, videoEl, url, localStart, () => {
 			videoEl!.playbackRate = playbackRate;
-			videoEl!.play().then(() => { playing = true; startWaveformLoop(); }).catch(() => {});
+			videoEl!
+				.play()
+				.then(() => {
+					playing = true;
+					startWaveformLoop();
+				})
+				.catch(() => {});
 		});
 
 		loadedClipId = clip.id;
@@ -411,7 +427,10 @@
 		const pw = Math.round(w * dpr);
 		const ph = Math.round(h * dpr);
 
-		for (const [canvas, ctx] of [[bg, bgCtx], [fg, fgCtx]] as const) {
+		for (const [canvas, ctx] of [
+			[bg, bgCtx],
+			[fg, fgCtx]
+		] as const) {
 			if (canvas.width !== pw || canvas.height !== ph) {
 				canvas.width = pw;
 				canvas.height = ph;
@@ -622,10 +641,11 @@
 			pushUndo({ type: 'set-cam-bounds', before: preDragCamSnapshot });
 			preDragCamSnapshot = undefined;
 		}
-		saveCameraBounds(stream.channel, currentClip!.startTime, region.camX, region.camY, region.camW, region.camH)
-			.then((entry) => {
+		saveCameraBounds(stream.channel, currentClip!.startTime, region.camX, region.camY, region.camW, region.camH).then(
+			(entry) => {
 				resolvedCamBounds = entry;
-			});
+			}
+		);
 	}
 
 	function clearCamRegion() {
@@ -809,14 +829,14 @@
 					class="panel-toggle"
 					class:active={transcriptPanelOpen}
 					onclick={() => (transcriptPanelOpen = !transcriptPanelOpen)}
-					title="Toggle transcript panel (P)"
-				>T</button>
+					title="Toggle transcript panel (P)">T</button
+				>
 				<button
 					class="panel-toggle"
 					class:active={chatPanelOpen}
 					onclick={() => (chatPanelOpen = !chatPanelOpen)}
-					title="Toggle chat panel (Shift+C)"
-				>C</button>
+					title="Toggle chat panel (Shift+C)">C</button
+				>
 			</div>
 		</div>
 
@@ -894,8 +914,7 @@
 							rows="3"
 							onkeydown={(e) => {
 								if (e.key === 'Escape') cancelEdit();
-							}}
-						></textarea>
+							}}></textarea>
 						<div class="edit-actions">
 							<button class="btn-sm btn-save" onclick={saveEdit}>Save</button>
 							<button class="btn-sm btn-cancel" onclick={cancelEdit}>Cancel</button>
@@ -903,7 +922,9 @@
 					{:else}
 						<div class="clip-header">
 							<span class="clip-channel">{clipChannel(clip)}</span>
-							<span class="clip-badge" class:ai={clip.createdBy === 'ai'}>{clip.createdBy === 'ai' ? 'AI' : 'Human'}</span>
+							<span class="clip-badge" class:ai={clip.createdBy === 'ai'}
+								>{clip.createdBy === 'ai' ? 'AI' : 'Human'}</span
+							>
 							{#if clip.favourite}
 								<span class="fav-badge">&#9733;</span>
 							{/if}
@@ -965,9 +986,7 @@
 							{/if}
 						</button>
 						{#if resolvedCamBounds != null && camRegionActive}
-							<button class="btn-action btn-cam-clear" onclick={clearCamRegion}>
-								Clear
-							</button>
+							<button class="btn-action btn-cam-clear" onclick={clearCamRegion}> Clear </button>
 						{/if}
 						{#if undoStack.length > 0}
 							<button class="btn-action btn-undo" onclick={applyUndo} title="Undo (Ctrl+Z)">
@@ -979,10 +998,22 @@
 			</div>
 
 			{#if transcriptPanelOpen}
-				<TranscriptPanel {clip} {currentLocalTime} onseek={(t) => { if (videoEl) videoEl.currentTime = t; }} />
+				<TranscriptPanel
+					{clip}
+					{currentLocalTime}
+					onseek={(t) => {
+						if (videoEl) videoEl.currentTime = t;
+					}}
+				/>
 			{/if}
 			{#if chatPanelOpen}
-				<ClipChatPanel {clip} {currentLocalTime} onseek={(t) => { if (videoEl) videoEl.currentTime = t; }} />
+				<ClipChatPanel
+					{clip}
+					{currentLocalTime}
+					onseek={(t) => {
+						if (videoEl) videoEl.currentTime = t;
+					}}
+				/>
 			{/if}
 		</div>
 	{/if}
@@ -1049,7 +1080,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		transition: background 0.15s, color 0.15s, border-color 0.15s;
+		transition:
+			background 0.15s,
+			color 0.15s,
+			border-color 0.15s;
 	}
 
 	.panel-toggle:hover {

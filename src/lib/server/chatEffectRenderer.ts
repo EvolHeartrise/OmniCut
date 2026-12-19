@@ -12,9 +12,15 @@ import { parseEmotes } from '../emoteParser.js';
 import { resolveBadges } from '../badgeParser.js';
 import { getChannelData } from './channelDataCache.js';
 import {
-	prefetchImages, prepareMessages, getAnimFrame, buildChatFonts,
+	prefetchImages,
+	prepareMessages,
+	getAnimFrame,
+	buildChatFonts,
 	CHAT_TEXT_COLOR,
-	CHAT_BADGE_SIZE, CHAT_EMOTE_HEIGHT, CHAT_PAD_X, CHAT_PAD_Y,
+	CHAT_BADGE_SIZE,
+	CHAT_EMOTE_HEIGHT,
+	CHAT_PAD_X,
+	CHAT_PAD_Y,
 	type PreparedMessage
 } from './chatRenderer.js';
 import type { ShadowConfig } from './exporterTypes.js';
@@ -94,7 +100,8 @@ function renderFrame(
 ): void {
 	ctx.clearRect(0, 0, canvasW, canvasH);
 
-	let lo = 0, hi = messages.length;
+	let lo = 0,
+		hi = messages.length;
 	while (lo < hi) {
 		const mid = (lo + hi) >>> 1;
 		if (messages[mid].timestamp <= currentTime) lo = mid + 1;
@@ -189,14 +196,16 @@ export async function prepareChatEffect(opts: {
 	ignoredIds?: number[];
 }): Promise<PreparedChatEffect> {
 	const {
-		streamId, channel,
-		localStart, localEnd,
+		streamId,
+		channel,
+		localStart,
+		localEnd,
 		panelWidth = 340,
 		panelHeight = 1080,
 		chatOffset = 0,
 		fontWeight,
 		chatScale = 1,
-		shadow,
+		shadow
 	} = opts;
 
 	const dur = localEnd - localStart;
@@ -215,7 +224,7 @@ export async function prepareChatEffect(opts: {
 	let chatMessages = loadChatMessagesInRange(streamId, fetchStart, chatEnd);
 	if (opts.ignoredIds?.length) {
 		const ignored = new Set(opts.ignoredIds);
-		chatMessages = chatMessages.filter(m => !ignored.has(m.id));
+		chatMessages = chatMessages.filter((m) => !ignored.has(m.id));
 	}
 	for (const msg of chatMessages) {
 		msg.timestamp -= chatOffset;
@@ -257,14 +266,23 @@ export async function prepareChatEffect(opts: {
 	const pixelW = Math.round(panelWidth * chatScale) & ~1;
 	const pixelH = Math.round(panelHeight * chatScale) & ~1;
 	const sp = shadow
-		? shadowPadding({ ...shadow, blur: Math.round(shadow.blur * chatScale), offsetX: Math.round(shadow.offsetX * chatScale), offsetY: Math.round(shadow.offsetY * chatScale) })
+		? shadowPadding({
+				...shadow,
+				blur: Math.round(shadow.blur * chatScale),
+				offsetX: Math.round(shadow.offsetX * chatScale),
+				offsetY: Math.round(shadow.offsetY * chatScale)
+			})
 		: { top: 0, right: 0, bottom: 0, left: 0 };
 	const outW = (pixelW + sp.left + sp.right) & ~1;
 	const outH = (pixelH + sp.top + sp.bottom) & ~1;
 	const totalFrames = Math.ceil(targetDur * FPS) + SAFETY_FRAMES;
 
-	console.log(`[chat-fx] Prepared ${totalFrames} frames (targetDur=${targetDur.toFixed(2)}s, streamDur=${dur.toFixed(2)}s, rate=${streamRate.toFixed(3)}) ${outW}x${outH}`);
-	console.log(`[chat-fx]   stream time ${localStart.toFixed(2)}→${localEnd.toFixed(2)}, ${prepared.length} messages loaded (chatOffset=${chatOffset})`);
+	console.log(
+		`[chat-fx] Prepared ${totalFrames} frames (targetDur=${targetDur.toFixed(2)}s, streamDur=${dur.toFixed(2)}s, rate=${streamRate.toFixed(3)}) ${outW}x${outH}`
+	);
+	console.log(
+		`[chat-fx]   stream time ${localStart.toFixed(2)}→${localEnd.toFixed(2)}, ${prepared.length} messages loaded (chatOffset=${chatOffset})`
+	);
 
 	return {
 		width: outW,
@@ -288,7 +306,8 @@ export async function prepareChatEffect(opts: {
 				const currentTime = Math.min(localStart + compositionSec * streamRate, localEnd);
 				const elapsedMs = compositionSec * 1000;
 
-				let lo2 = 0, hi2 = prepared.length;
+				let lo2 = 0,
+					hi2 = prepared.length;
 				while (lo2 < hi2) {
 					const mid = (lo2 + hi2) >>> 1;
 					if (prepared[mid].timestamp <= currentTime) lo2 = mid + 1;
@@ -328,5 +347,3 @@ export async function prepareChatEffect(opts: {
 		}
 	};
 }
-
-

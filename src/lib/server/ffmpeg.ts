@@ -64,10 +64,20 @@ export async function probeMedia(filePath: string): Promise<ProbeResult> {
 	const zero: ProbeResult = { width: 0, height: 0, fps: 0, duration: 0, videoDuration: 0 };
 	try {
 		const proc = Bun.spawn(
-			['ffprobe', '-v', 'quiet', '-select_streams', 'v:0',
-				'-show_entries', 'stream=width,height,r_frame_rate,duration',
-				'-show_entries', 'format=duration',
-				'-of', 'json', filePath],
+			[
+				'ffprobe',
+				'-v',
+				'quiet',
+				'-select_streams',
+				'v:0',
+				'-show_entries',
+				'stream=width,height,r_frame_rate,duration',
+				'-show_entries',
+				'format=duration',
+				'-of',
+				'json',
+				filePath
+			],
 			{ stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' }
 		);
 		const stdout = await new Response(proc.stdout).text();
@@ -83,7 +93,10 @@ export async function probeMedia(filePath: string): Promise<ProbeResult> {
 			const [num, den] = stream.r_frame_rate.split('/').map(Number);
 			if (den > 0) fps = Math.round(num / den);
 		}
-		const parseDur = (v: unknown) => { const n = parseFloat(v as string); return isFinite(n) && n > 0 ? n : 0; };
+		const parseDur = (v: unknown) => {
+			const n = parseFloat(v as string);
+			return isFinite(n) && n > 0 ? n : 0;
+		};
 		const videoDuration = parseDur(stream?.duration);
 		const duration = parseDur(data.format?.duration);
 
@@ -132,7 +145,11 @@ export function spawnFfmpegWithPipe(args: string[]): FfmpegPipeHandle {
 	return {
 		sink,
 		async closeStdin() {
-			try { await writer.close(); } catch { /* pipe may already be closed */ }
+			try {
+				await writer.close();
+			} catch {
+				/* pipe may already be closed */
+			}
 		},
 		async waitForExit(maxStderrChars = 500): Promise<void> {
 			const stderrText = await stderrPromise;

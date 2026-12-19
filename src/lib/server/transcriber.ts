@@ -411,22 +411,7 @@ async function extractAudio(recordingDir: string, segmentFiles: string[]): Promi
 	// This avoids the concat demuxer's per-file probe overhead (open + format
 	// detection × thousands of segments) by letting ffmpeg probe once.
 	const proc = Bun.spawn(
-		[
-			'ffmpeg',
-			'-y',
-			'-f',
-			'mpegts',
-			'-i',
-			'pipe:0',
-			'-vn',
-			'-ar',
-			'16000',
-			'-ac',
-			'1',
-			'-f',
-			'wav',
-			wavPath
-		],
+		['ffmpeg', '-y', '-f', 'mpegts', '-i', 'pipe:0', '-vn', '-ar', '16000', '-ac', '1', '-f', 'wav', wavPath],
 		{
 			cwd: recordingDir,
 			stdin: 'pipe',
@@ -701,11 +686,22 @@ async function extractAudioFromMp4(
 
 	const proc = Bun.spawn(
 		[
-			'ffmpeg', '-y',
-			'-ss', startSec.toFixed(3),
-			'-t', durationSec.toFixed(3),
-			'-i', mp4Path,
-			'-vn', '-ar', '16000', '-ac', '1', '-f', 'wav', wavPath
+			'ffmpeg',
+			'-y',
+			'-ss',
+			startSec.toFixed(3),
+			'-t',
+			durationSec.toFixed(3),
+			'-i',
+			mp4Path,
+			'-vn',
+			'-ar',
+			'16000',
+			'-ac',
+			'1',
+			'-f',
+			'wav',
+			wavPath
 		],
 		{ stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' }
 	);
@@ -774,7 +770,10 @@ async function doFullTranscriptionMp4(job: VodJob, mp4Path: string): Promise<voi
 
 	// Pre-extract batch 0
 	let pendingExtraction: Promise<string | null> = extractAudioFromMp4(
-		mp4Path, recordingDir, 0, Math.min(VOD_BATCH_DURATION, totalDuration)
+		mp4Path,
+		recordingDir,
+		0,
+		Math.min(VOD_BATCH_DURATION, totalDuration)
 	);
 
 	for (let batchIdx = 0; batchIdx < totalBatches; batchIdx++) {
@@ -800,11 +799,8 @@ async function doFullTranscriptionMp4(job: VodJob, mp4Path: string): Promise<voi
 			const sentences = deduplicateSentences(raw);
 			totalDuplicates += raw.length - sentences.length;
 
-			const result = processSentences(
-				sentences,
-				batchStart,
-				pendingPartial,
-				(text, startTime, endTime, words) => onResult(streamId, text, startTime, endTime, words)
+			const result = processSentences(sentences, batchStart, pendingPartial, (text, startTime, endTime, words) =>
+				onResult(streamId, text, startTime, endTime, words)
 			);
 			pendingPartial = result.pendingPartial;
 			totalSentences += result.emitted;
@@ -817,7 +813,9 @@ async function doFullTranscriptionMp4(job: VodJob, mp4Path: string): Promise<voi
 				`[transcriber:vod] Batch ${batchIdx + 1}/${totalBatches} failed for stream ${streamId}: ${err instanceof Error ? err.message : err}`
 			);
 		} finally {
-			try { fs.unlinkSync(wavPath); } catch {}
+			try {
+				fs.unlinkSync(wavPath);
+			} catch {}
 		}
 	}
 
@@ -904,11 +902,8 @@ async function doFullTranscriptionSegments(job: VodJob): Promise<void> {
 			const sentences = deduplicateSentences(raw);
 			totalDuplicates += raw.length - sentences.length;
 
-			const result = processSentences(
-				sentences,
-				batchOffset,
-				pendingPartial,
-				(text, startTime, endTime, words) => onResult(streamId, text, startTime, endTime, words)
+			const result = processSentences(sentences, batchOffset, pendingPartial, (text, startTime, endTime, words) =>
+				onResult(streamId, text, startTime, endTime, words)
 			);
 			pendingPartial = result.pendingPartial;
 			totalSentences += result.emitted;
@@ -921,7 +916,9 @@ async function doFullTranscriptionSegments(job: VodJob): Promise<void> {
 				`[transcriber:vod] Batch ${batchIdx + 1}/${totalBatches} failed for stream ${streamId}: ${err instanceof Error ? err.message : err}`
 			);
 		} finally {
-			try { fs.unlinkSync(wavPath); } catch {}
+			try {
+				fs.unlinkSync(wavPath);
+			} catch {}
 		}
 	}
 

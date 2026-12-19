@@ -127,17 +127,15 @@ export function broadcastTranscriptionCleared(streamId: string) {
 	broadcast(JSON.stringify({ type: 'transcription-cleared', streamId }));
 }
 
-export function broadcastClipUpsert(
-	clip: {
-		id: string;
-		streamId: string;
-		startTime: number;
-		endTime: number;
-		createdBy?: string;
-		title?: string;
-		notes?: string;
-	}
-) {
+export function broadcastClipUpsert(clip: {
+	id: string;
+	streamId: string;
+	startTime: number;
+	endTime: number;
+	createdBy?: string;
+	title?: string;
+	notes?: string;
+}) {
 	broadcast(JSON.stringify({ type: 'clip-upsert', clip }));
 }
 

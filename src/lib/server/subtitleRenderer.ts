@@ -61,7 +61,7 @@ export async function renderSubtitleOverlay(opts: {
 		maxWidth = DEFAULT_MAX_WIDTH,
 		textAlign = DEFAULT_TEXT_ALIGN,
 		fontFamily = 'Carlito',
-		shadow,
+		shadow
 	} = opts;
 
 	const fontFamilyFull = `${fontFamily}, 'Segoe UI Emoji', sans-serif`;

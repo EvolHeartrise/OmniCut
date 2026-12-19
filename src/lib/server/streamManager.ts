@@ -29,14 +29,7 @@ import {
 	getClipRegion,
 	getClipRegionCount
 } from './clipManager.js';
-import {
-	restoreVideos,
-	createVideo,
-	updateVideo,
-	deleteVideo,
-	getVideo,
-	getAllVideos
-} from './videoManager.js';
+import { restoreVideos, createVideo, updateVideo, deleteVideo, getVideo, getAllVideos } from './videoManager.js';
 import {
 	createAndQueueExport,
 	restoreExportQueue,
@@ -119,7 +112,9 @@ function createStatusCallback(opts: CaptureCallbackOpts): (info: StreamInfo) => 
 					try {
 						const mp4Stat = fs.statSync(result.mp4Path);
 						info.diskUsageBytes += mp4Stat.size;
-					} catch { /* ok */ }
+					} catch {
+						/* ok */
+					}
 					info.status = 'stopped';
 					// Re-invoke callback to trigger full transcription
 					callback(info);
@@ -273,9 +268,11 @@ export async function initStreamManager(): Promise<void> {
 	}
 
 	const streamCount = captures.size;
-	console.log(`[init] Restored ${streamCount} streams, ${getClipRegionCount()} clip regions` +
-		(chatResumed > 0 ? `, resumed ${chatResumed} chat downloads` : '') +
-		(needsRemux.length > 0 ? `, ${needsRemux.length} pending remux` : ''));
+	console.log(
+		`[init] Restored ${streamCount} streams, ${getClipRegionCount()} clip regions` +
+			(chatResumed > 0 ? `, resumed ${chatResumed} chat downloads` : '') +
+			(needsRemux.length > 0 ? `, ${needsRemux.length} pending remux` : '')
+	);
 
 	// Auto-migration: remux stopped recordings that don't have recording.mp4 yet.
 	// Runs sequentially in the background so it doesn't block startup.
@@ -297,7 +294,9 @@ export async function initStreamManager(): Promise<void> {
 					try {
 						const mp4Stat = fs.statSync(result.mp4Path);
 						handle.info.diskUsageBytes += mp4Stat.size;
-					} catch { /* ok */ }
+					} catch {
+						/* ok */
+					}
 					handle.info.status = 'stopped';
 					console.log(`[remux-migrate] ${info.channel} remuxed successfully (${result.durationSeconds.toFixed(1)}s)`);
 				} catch (err) {
@@ -402,9 +401,7 @@ export async function addVodByUrl(vodUrl: string, language?: string | null): Pro
 	const twitchVideoId = extractVideoId(vodUrl);
 
 	// Normalize the source URL for dedup
-	const canonicalUrl = twitchVideoId
-		? `https://twitch.tv/videos/${twitchVideoId}`
-		: vodUrl.trim();
+	const canonicalUrl = twitchVideoId ? `https://twitch.tv/videos/${twitchVideoId}` : vodUrl.trim();
 
 	if (findCaptureBySourceUrl(canonicalUrl)) {
 		throw new Error(`VOD already added: ${canonicalUrl}`);
@@ -750,7 +747,14 @@ export { createVideo, updateVideo, deleteVideo, getVideo, getAllVideos } from '.
  * Export all clip regions as a single stitched video file (UI path).
  * Sorts clips by startTime and goes through the export queue for consistency.
  */
-export { createAndQueueExport, createAndQueueExportFromVideo, requeueExport, loadExport, loadAllExports, deleteExport } from './exportQueue.js';
+export {
+	createAndQueueExport,
+	createAndQueueExportFromVideo,
+	requeueExport,
+	loadExport,
+	loadAllExports,
+	deleteExport
+} from './exportQueue.js';
 
 // --- Shutdown ---
 

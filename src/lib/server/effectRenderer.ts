@@ -23,7 +23,7 @@ import {
 	CHAT_BADGE_SIZE,
 	CHAT_EMOTE_HEIGHT,
 	CHAT_PAD_X,
-	CHAT_PAD_Y,
+	CHAT_PAD_Y
 } from './chatRenderer.js';
 import type { ShadowConfig } from './exporterTypes.js';
 import { shadowPadding } from './exporterCommon.js';
@@ -172,11 +172,14 @@ export async function renderEffectOverlay(opts: {
 	return { pngPath: outputPath, width: canvasWidth, height: canvasHeight };
 }
 
-
 function drawRoundedRect(
 	ctx: SKRSContext2D,
-	x: number, y: number, w: number, h: number,
-	r: number, fill: string
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	r: number,
+	fill: string
 ): void {
 	ctx.beginPath();
 	ctx.moveTo(x + r, y);

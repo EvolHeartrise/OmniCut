@@ -166,18 +166,17 @@ async function fetchAllPages(entry: QueueEntry) {
 					}
 					text += fragText;
 				}
-				const emotes: string | null = emoteEntries.size > 0
-					? [...emoteEntries.entries()].map(([id, ranges]) =>
-						`${id}:${ranges.map(([s, e]) => `${s}-${e}`).join(',')}`
-					).join('/')
-					: null;
+				const emotes: string | null =
+					emoteEntries.size > 0
+						? [...emoteEntries.entries()]
+								.map(([id, ranges]) => `${id}:${ranges.map(([s, e]) => `${s}-${e}`).join(',')}`)
+								.join('/')
+						: null;
 				const timestamp: number = node.contentOffsetSeconds ?? 0;
 				const color: string | null = node.commenter?.chatColor ?? null;
 				const userBadges: any[] = node.message?.userBadges ?? [];
 				const badges: string | null =
-					userBadges.length > 0
-						? userBadges.map((b: any) => `${b.setID}/${b.version ?? '1'}`).join(',')
-						: null;
+					userBadges.length > 0 ? userBadges.map((b: any) => `${b.setID}/${b.version ?? '1'}`).join(',') : null;
 
 				batch.push({ username, text, timestamp, color, badges, twitchId, emotes });
 				totalMessages++;

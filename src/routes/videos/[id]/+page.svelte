@@ -3,12 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Hls from 'hls.js';
-	import {
-		videos,
-		clipRegions,
-		streams,
-		syncOffsets
-	} from '$lib/stores/streams.js';
+	import { videos, clipRegions, streams, syncOffsets } from '$lib/stores/streams.js';
 	import {
 		getVideoById,
 		updateVideoCmd,
@@ -75,7 +70,9 @@
 
 	// Load censor terms on mount
 	$effect(() => {
-		getCensorTerms().then((terms) => { censorTerms = terms; });
+		getCensorTerms().then((terms) => {
+			censorTerms = terms;
+		});
 	});
 
 	async function handleAddCensorTerm() {
@@ -107,8 +104,8 @@
 	let zoomOverlayTransform = $derived.by(() => {
 		if (currentZoomScale <= 1) return '';
 		// Match the canvas crop: viewport center at (panX, panY), clamped to bounds
-		const cropFracX = Math.max(0, Math.min(1 - 1/currentZoomScale, currentZoomPanX - 0.5/currentZoomScale));
-		const cropFracY = Math.max(0, Math.min(1 - 1/currentZoomScale, currentZoomPanY - 0.5/currentZoomScale));
+		const cropFracX = Math.max(0, Math.min(1 - 1 / currentZoomScale, currentZoomPanX - 0.5 / currentZoomScale));
+		const cropFracY = Math.max(0, Math.min(1 - 1 / currentZoomScale, currentZoomPanY - 0.5 / currentZoomScale));
 		return `transform-origin: 0 0; transform: scale(${currentZoomScale}) translate(${-cropFracX * 100}%, ${-cropFracY * 100}%)`;
 	});
 
@@ -474,14 +471,32 @@
 			const topId = nanoid(12);
 			const botId = nanoid(12);
 			const topEntry: EffectEntry = {
-				id: topId, type: 'view', startTime: 0, duration: dur, x: 0, y: 0,
+				id: topId,
+				type: 'view',
+				startTime: 0,
+				duration: dur,
+				x: 0,
+				y: 0,
 				viewSourceType: 'full',
-				viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 0.64, viewZOrder: 0,
+				viewDestX: 0,
+				viewDestY: 0,
+				viewDestW: 1,
+				viewDestH: 0.64,
+				viewZOrder: 0
 			};
 			const botEntry: EffectEntry = {
-				id: botId, type: 'view', startTime: 0, duration: dur, x: 0, y: 0,
+				id: botId,
+				type: 'view',
+				startTime: 0,
+				duration: dur,
+				x: 0,
+				y: 0,
 				viewSourceType: 'camera',
-				viewDestX: 0, viewDestY: 0.64, viewDestW: 1, viewDestH: 0.36, viewZOrder: 0,
+				viewDestX: 0,
+				viewDestY: 0.64,
+				viewDestW: 1,
+				viewDestH: 0.36,
+				viewZOrder: 0
 			};
 			effectEntries = [...effectEntries, topEntry, botEntry];
 			selectedEffectId = topId;
@@ -492,14 +507,32 @@
 			const bgId = nanoid(12);
 			const pipId = nanoid(12);
 			const bgEntry: EffectEntry = {
-				id: bgId, type: 'view', startTime: 0, duration: dur, x: 0, y: 0,
+				id: bgId,
+				type: 'view',
+				startTime: 0,
+				duration: dur,
+				x: 0,
+				y: 0,
 				viewSourceType: 'full',
-				viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 1, viewZOrder: 0,
+				viewDestX: 0,
+				viewDestY: 0,
+				viewDestW: 1,
+				viewDestH: 1,
+				viewZOrder: 0
 			};
 			const pipEntry: EffectEntry = {
-				id: pipId, type: 'view', startTime: 0, duration: dur, x: 0, y: 0,
+				id: pipId,
+				type: 'view',
+				startTime: 0,
+				duration: dur,
+				x: 0,
+				y: 0,
 				viewSourceType: 'camera',
-				viewDestX: 0.72, viewDestY: 0.72, viewDestW: 0.26, viewDestH: 0.26, viewZOrder: 1,
+				viewDestX: 0.72,
+				viewDestY: 0.72,
+				viewDestW: 0.26,
+				viewDestH: 0.26,
+				viewZOrder: 1
 			};
 			effectEntries = [...effectEntries, bgEntry, pipEntry];
 			selectedEffectId = bgId;
@@ -512,10 +545,14 @@
 			type: 'view',
 			startTime: compositionTime,
 			duration: dur,
-			x: 0, y: 0,
+			x: 0,
+			y: 0,
 			viewSourceType: 'full',
-			viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 1,
-			viewZOrder: 0,
+			viewDestX: 0,
+			viewDestY: 0,
+			viewDestW: 1,
+			viewDestH: 1,
+			viewZOrder: 0
 		};
 		effectEntries = [...effectEntries, entry];
 		selectedEffectId = id;
@@ -525,21 +562,33 @@
 		const id = nanoid(12);
 		const dur = totalDuration || 10;
 		const base: EffectEntry = {
-			id, type: 'zoom-pan', startTime: compositionTime, duration: dur,
-			x: 0, y: 0,
-			zoomStartScale: 1, zoomEndScale: 1.5,
-			zoomStartX: 0.5, zoomStartY: 0.5,
-			zoomEndX: 0.5, zoomEndY: 0.5,
-			zoomEasing: 'ease-in-out',
+			id,
+			type: 'zoom-pan',
+			startTime: compositionTime,
+			duration: dur,
+			x: 0,
+			y: 0,
+			zoomStartScale: 1,
+			zoomEndScale: 1.5,
+			zoomStartX: 0.5,
+			zoomStartY: 0.5,
+			zoomEndX: 0.5,
+			zoomEndY: 0.5,
+			zoomEasing: 'ease-in-out'
 		};
 		if (preset === 'ken-burns') {
-			base.zoomStartScale = 1; base.zoomEndScale = 1.3;
+			base.zoomStartScale = 1;
+			base.zoomEndScale = 1.3;
 		} else if (preset === 'pan-left') {
-			base.zoomStartScale = 1.5; base.zoomEndScale = 1.5;
-			base.zoomStartX = 0.8; base.zoomEndX = 0.2;
+			base.zoomStartScale = 1.5;
+			base.zoomEndScale = 1.5;
+			base.zoomStartX = 0.8;
+			base.zoomEndX = 0.2;
 		} else if (preset === 'pan-right') {
-			base.zoomStartScale = 1.5; base.zoomEndScale = 1.5;
-			base.zoomStartX = 0.2; base.zoomEndX = 0.8;
+			base.zoomStartScale = 1.5;
+			base.zoomEndScale = 1.5;
+			base.zoomStartX = 0.2;
+			base.zoomEndX = 0.8;
 		}
 		effectEntries = [...effectEntries, base];
 		selectedEffectId = id;
@@ -548,8 +597,12 @@
 	function addSilenceEffect() {
 		const id = nanoid(12);
 		const entry: EffectEntry = {
-			id, type: 'silence', startTime: compositionTime, duration: 1,
-			x: 0, y: 0,
+			id,
+			type: 'silence',
+			startTime: compositionTime,
+			duration: 1,
+			x: 0,
+			y: 0
 		};
 		effectEntries = [...effectEntries, entry];
 		selectedEffectId = id;
@@ -575,7 +628,7 @@
 			subtitleFontFamily: 'Carlito',
 			animIn: 'grow',
 			animOut: 'shrink',
-			animDuration: 0.3,
+			animDuration: 0.3
 		};
 		effectEntries = [...effectEntries, entry];
 		selectedEffectId = id;
@@ -621,7 +674,8 @@
 		const result = await uploadOverlayImageCmd({ data: base64, filename: file.name });
 
 		// Compute drop position as normalized 0-1
-		let x = 0.5, y = 0.5;
+		let x = 0.5,
+			y = 0.5;
 		if (overlayContainerEl) {
 			const rect = overlayContainerEl.getBoundingClientRect();
 			x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -640,7 +694,7 @@
 			imageWidth: result.width,
 			imageHeight: result.height,
 			imageScale: 1,
-			imageOpacity: 1,
+			imageOpacity: 1
 		};
 		effectEntries = [...effectEntries, entry];
 		selectedEffectId = id;
@@ -667,7 +721,7 @@
 			y: 0,
 			audioId: result.id,
 			audioVolume: 1,
-			audioDuration: result.duration || 0,
+			audioDuration: result.duration || 0
 		};
 		effectEntries = [...effectEntries, entry];
 		selectedEffectId = id;
@@ -676,12 +730,18 @@
 	/** Apply an easing function to a linear progress value (0-1). */
 	function applyEasing(p: number, easing: import('$lib/types').EasingFunction): number {
 		switch (easing) {
-			case 'linear': return p;
-			case 'ease-in': return p * p;
-			case 'ease-out': return 1 - (1 - p) * (1 - p);
-			case 'ease-in-out': return p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
-			case 'bounce': return 1 + (1 - p) * (1 - p) * (2.5 * p - 1);
-			default: return p;
+			case 'linear':
+				return p;
+			case 'ease-in':
+				return p * p;
+			case 'ease-out':
+				return 1 - (1 - p) * (1 - p);
+			case 'ease-in-out':
+				return p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
+			case 'bounce':
+				return 1 + (1 - p) * (1 - p) * (2.5 * p - 1);
+			default:
+				return p;
 		}
 	}
 
@@ -735,12 +795,12 @@
 			const eased = applyEasing(p, outEasing);
 
 			// All out-animations get a subtle fade
-			opacity *= (1 - eased);
+			opacity *= 1 - eased;
 
 			if (animOut === 'grow') {
-				scale *= (1 + 0.7 * eased);
+				scale *= 1 + 0.7 * eased;
 			} else if (animOut === 'shrink') {
-				scale *= (1 - eased * 0.7);
+				scale *= 1 - eased * 0.7;
 			} else if (animOut === 'slide-up') {
 				offsetY = -eased * 25;
 			} else if (animOut === 'slide-down') {
@@ -779,7 +839,14 @@
 	// Effects visible at current composition time (sorted by track: lower tracks first = rendered behind)
 	let visibleEffects = $derived(
 		effectEntries
-			.filter((e) => e.type !== 'audio' && e.type !== 'zoom-pan' && e.type !== 'silence' && compositionTime >= e.startTime && compositionTime < e.startTime + e.duration)
+			.filter(
+				(e) =>
+					e.type !== 'audio' &&
+					e.type !== 'zoom-pan' &&
+					e.type !== 'silence' &&
+					compositionTime >= e.startTime &&
+					compositionTime < e.startTime + e.duration
+			)
 			.sort((a, b) => (a.track ?? 0) - (b.track ?? 0))
 	);
 
@@ -937,7 +1004,7 @@
 				}
 				el.volume = entry.audioVolume ?? 1;
 				el.playbackRate = previewPlaybackRate;
-				const targetTime = (ct - entry.startTime) + (entry.audioOffset ?? 0);
+				const targetTime = ct - entry.startTime + (entry.audioOffset ?? 0);
 				if (Math.abs(el.currentTime - targetTime) > 0.3) {
 					el.currentTime = targetTime;
 				}
@@ -951,7 +1018,7 @@
 		}
 		// Clean up elements for removed effects
 		for (const [id, el] of audioPreviewEls) {
-			if (!effectEntries.some(e => e.id === id)) {
+			if (!effectEntries.some((e) => e.id === id)) {
 				el.pause();
 				audioPreviewEls.delete(id);
 			}
@@ -959,8 +1026,8 @@
 
 		// Mute source video during active silence effects
 		if (previewVideoEl) {
-			const inSilence = effectEntries.some(e =>
-				e.type === 'silence' && ct >= e.startTime && ct < e.startTime + e.duration
+			const inSilence = effectEntries.some(
+				(e) => e.type === 'silence' && ct >= e.startTime && ct < e.startTime + e.duration
 			);
 			previewVideoEl.volume = inSilence ? 0 : 1;
 		}
@@ -1027,11 +1094,9 @@
 
 	// --- Chat panel derived state ---
 	let currentClipRegion = $derived(
-		entries[currentPreviewIndex] ? resolveClip(entries[currentPreviewIndex].clipId) ?? null : null
+		entries[currentPreviewIndex] ? (resolveClip(entries[currentPreviewIndex].clipId) ?? null) : null
 	);
-	let currentClipBounds = $derived(
-		currentClipRegion ? clipBounds(currentClipRegion) : null
-	);
+	let currentClipBounds = $derived(currentClipRegion ? clipBounds(currentClipRegion) : null);
 	let chatLocalTime = $state(0);
 
 	function handleChatSeek(localTime: number) {
@@ -1161,8 +1226,12 @@
 	function clipWaveformAction(el: HTMLCanvasElement, index: () => number) {
 		clipCanvasMap.set(index(), el);
 		return {
-			update() { clipCanvasMap.set(index(), el); },
-			destroy() { clipCanvasMap.delete(index()); }
+			update() {
+				clipCanvasMap.set(index(), el);
+			},
+			destroy() {
+				clipCanvasMap.delete(index());
+			}
 		};
 	}
 
@@ -1176,19 +1245,19 @@
 		requestAnimationFrame(() => {
 			for (const [, layout] of trackLayouts) {
 				for (const cl of layout) {
-				const canvas = clipCanvasMap.get(cl.index);
-				if (!canvas || !cl.clip) continue;
-				const key = getClipWaveformKey(cl.entry, cl.clip);
-				const peaks = clipWaveformCache.get(key);
-				if (!peaks) continue;
-				// Compute per-clip progress
-				let progress = 0;
-				if (compositionTime >= cl.startOffset + cl.effectiveDuration) {
-					progress = 1;
-				} else if (compositionTime > cl.startOffset) {
-					progress = (compositionTime - cl.startOffset) / cl.effectiveDuration;
-				}
-				drawClipWaveformCanvas(canvas, peaks, progress, cl.color);
+					const canvas = clipCanvasMap.get(cl.index);
+					if (!canvas || !cl.clip) continue;
+					const key = getClipWaveformKey(cl.entry, cl.clip);
+					const peaks = clipWaveformCache.get(key);
+					if (!peaks) continue;
+					// Compute per-clip progress
+					let progress = 0;
+					if (compositionTime >= cl.startOffset + cl.effectiveDuration) {
+						progress = 1;
+					} else if (compositionTime > cl.startOffset) {
+						progress = (compositionTime - cl.startOffset) / cl.effectiveDuration;
+					}
+					drawClipWaveformCanvas(canvas, peaks, progress, cl.color);
 				}
 			}
 		});
@@ -1268,7 +1337,10 @@
 		const stream = streamMap.get(clip.streamId);
 		if (!stream) return;
 
-		if (previewHls) { previewHls.destroy(); previewHls = null; }
+		if (previewHls) {
+			previewHls.destroy();
+			previewHls = null;
+		}
 
 		const url = `/hls/${clip.streamId}/playlist.m3u8`;
 		const offset = $syncOffsets[clip.streamId] || 0;
@@ -1278,7 +1350,13 @@
 		previewHls = setupHls(Hls, previewVideoEl, url, localStart, () => {
 			previewVideoEl!.playbackRate = previewPlaybackRate;
 			if (autoPlay) {
-				previewVideoEl!.play().then(() => { previewPlaying = true; startWaveformLoop(); }).catch(() => {});
+				previewVideoEl!
+					.play()
+					.then(() => {
+						previewPlaying = true;
+						startWaveformLoop();
+					})
+					.catch(() => {});
 			}
 		});
 	}
@@ -1356,7 +1434,10 @@
 			currentPreviewIndex = targetIndex;
 			const stream = streamMap.get(clip.streamId);
 			if (!stream) return;
-			if (previewHls) { previewHls.destroy(); previewHls = null; }
+			if (previewHls) {
+				previewHls.destroy();
+				previewHls = null;
+			}
 			const url = `/hls/${clip.streamId}/playlist.m3u8`;
 			const offset = $syncOffsets[clip.streamId] || 0;
 			const anchor = stream.startedAt / 1000;
@@ -1459,7 +1540,10 @@
 	// Cleanup
 	$effect(() => {
 		return () => {
-			if (previewHls) { previewHls.destroy(); previewHls = null; }
+			if (previewHls) {
+				previewHls.destroy();
+				previewHls = null;
+			}
 			if (saveTimer) clearTimeout(saveTimer);
 			waveformActive = false;
 			if (rafId != null) {
@@ -1530,13 +1614,14 @@
 			const hls = setupHls(Hls, el, url, trimmedLocalStart, () => {});
 
 			otherTrackSources.set(entry.clipId, {
-				el, hls,
+				el,
+				hls,
 				clipId: entry.clipId,
 				streamId: clip.streamId,
 				track: entry.track ?? 1,
 				trimmedLocalStart,
 				trimmedLocalEnd,
-				compStart: entry.startTime ?? 0,
+				compStart: entry.startTime ?? 0
 			});
 		}
 
@@ -1619,20 +1704,31 @@
 	// --- Resolve camera bounds for current clip (needed by view effects with camera source) ---
 	$effect(() => {
 		const hasCameraView = effectEntries.some((e) => e.type === 'view' && e.viewSourceType === 'camera');
-		if (!hasCameraView) { currentCamBounds = null; return; }
+		if (!hasCameraView) {
+			currentCamBounds = null;
+			return;
+		}
 		const clip = currentClipRegion;
 		if (!clip) return;
 		const stream = streamMap.get(clip.streamId);
 		if (!stream) return;
-		getCameraBounds(stream.channel, clip.startTime).then(b => { currentCamBounds = b; });
+		getCameraBounds(stream.channel, clip.startTime).then((b) => {
+			currentCamBounds = b;
+		});
 	});
 
 	// --- Vertical preview: canvas render loop ---
 	function verticalCoverDraw(
 		ctx: CanvasRenderingContext2D,
 		video: HTMLVideoElement,
-		srcX: number, srcY: number, srcW: number, srcH: number,
-		dstX: number, dstY: number, dstW: number, dstH: number
+		srcX: number,
+		srcY: number,
+		srcW: number,
+		srcH: number,
+		dstX: number,
+		dstY: number,
+		dstW: number,
+		dstH: number
 	) {
 		// Cover-fit: scale source to fill destination, center-crop
 		const scale = Math.max(dstW / srcW, dstH / srcH);
@@ -1687,14 +1783,28 @@
 				srcW = currentCamBounds.camW * tvw;
 				srcH = currentCamBounds.camH * tvh;
 			} else if (view.viewSourceType === 'full') {
-				srcX = 0; srcY = 0; srcW = tvw; srcH = tvh;
+				srcX = 0;
+				srcY = 0;
+				srcW = tvw;
+				srcH = tvh;
 			} else {
 				// Custom/animated source
-				const sx = (view.viewSourceStartX ?? 0) + ((view.viewSourceEndX ?? view.viewSourceStartX ?? 0) - (view.viewSourceStartX ?? 0)) * progress;
-				const sy = (view.viewSourceStartY ?? 0) + ((view.viewSourceEndY ?? view.viewSourceStartY ?? 0) - (view.viewSourceStartY ?? 0)) * progress;
-				const sw = (view.viewSourceStartW ?? 1) + ((view.viewSourceEndW ?? view.viewSourceStartW ?? 1) - (view.viewSourceStartW ?? 1)) * progress;
-				const sh = (view.viewSourceStartH ?? 1) + ((view.viewSourceEndH ?? view.viewSourceStartH ?? 1) - (view.viewSourceStartH ?? 1)) * progress;
-				srcX = sx * tvw; srcY = sy * tvh; srcW = sw * tvw; srcH = sh * tvh;
+				const sx =
+					(view.viewSourceStartX ?? 0) +
+					((view.viewSourceEndX ?? view.viewSourceStartX ?? 0) - (view.viewSourceStartX ?? 0)) * progress;
+				const sy =
+					(view.viewSourceStartY ?? 0) +
+					((view.viewSourceEndY ?? view.viewSourceStartY ?? 0) - (view.viewSourceStartY ?? 0)) * progress;
+				const sw =
+					(view.viewSourceStartW ?? 1) +
+					((view.viewSourceEndW ?? view.viewSourceStartW ?? 1) - (view.viewSourceStartW ?? 1)) * progress;
+				const sh =
+					(view.viewSourceStartH ?? 1) +
+					((view.viewSourceEndH ?? view.viewSourceStartH ?? 1) - (view.viewSourceStartH ?? 1)) * progress;
+				srcX = sx * tvw;
+				srcY = sy * tvh;
+				srcW = sw * tvw;
+				srcH = sh * tvh;
 			}
 
 			// Resolve dest rect (scaled to canvas)
@@ -1713,11 +1823,14 @@
 		if (activeZoomPan) {
 			const progress = (t - activeZoomPan.startTime) / Math.max(0.001, activeZoomPan.duration);
 			const eased = applyEasing(Math.max(0, Math.min(1, progress)), activeZoomPan.zoomEasing ?? 'linear');
-			const scale = (activeZoomPan.zoomStartScale ?? 1) +
+			const scale =
+				(activeZoomPan.zoomStartScale ?? 1) +
 				((activeZoomPan.zoomEndScale ?? 1.5) - (activeZoomPan.zoomStartScale ?? 1)) * eased;
-			const panX = (activeZoomPan.zoomStartX ?? 0.5) +
+			const panX =
+				(activeZoomPan.zoomStartX ?? 0.5) +
 				((activeZoomPan.zoomEndX ?? 0.5) - (activeZoomPan.zoomStartX ?? 0.5)) * eased;
-			const panY = (activeZoomPan.zoomStartY ?? 0.5) +
+			const panY =
+				(activeZoomPan.zoomStartY ?? 0.5) +
 				((activeZoomPan.zoomEndY ?? 0.5) - (activeZoomPan.zoomStartY ?? 0.5)) * eased;
 
 			if (scale > 1) {
@@ -1753,7 +1866,10 @@
 	// Start/stop canvas render loop for vertical preview
 	$effect(() => {
 		if (!verticalCanvasEl || !previewVideoEl) {
-			if (verticalRafId != null) { cancelAnimationFrame(verticalRafId); verticalRafId = null; }
+			if (verticalRafId != null) {
+				cancelAnimationFrame(verticalRafId);
+				verticalRafId = null;
+			}
 			return;
 		}
 		// Wait for video data
@@ -1767,7 +1883,10 @@
 		previewVideoEl.addEventListener('loadeddata', startLoop);
 		return () => {
 			previewVideoEl!.removeEventListener('loadeddata', startLoop);
-			if (verticalRafId != null) { cancelAnimationFrame(verticalRafId); verticalRafId = null; }
+			if (verticalRafId != null) {
+				cancelAnimationFrame(verticalRafId);
+				verticalRafId = null;
+			}
 		};
 	});
 
@@ -1961,7 +2080,9 @@
 			0, // timelineStart is 0 for composition timeline
 			MIN_PPS,
 			MAX_PPS,
-			() => { ignoreScrollEvents = true; }
+			() => {
+				ignoreScrollEvents = true;
+			}
 		);
 		if (newPps !== null) pixelsPerSecond = newPps;
 	}
@@ -1994,7 +2115,12 @@
 
 	// --- Keyboard shortcuts ---
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+		if (
+			e.target instanceof HTMLInputElement ||
+			e.target instanceof HTMLTextAreaElement ||
+			e.target instanceof HTMLSelectElement
+		)
+			return;
 		if (e.key === ' ') {
 			e.preventDefault();
 			togglePreviewPlay();
@@ -2029,7 +2155,11 @@
 				pasted.startTime = compositionTime;
 				const pastedEnd = pasted.startTime + pasted.duration;
 				let track = pasted.track ?? 0;
-				while (effectEntries.some((e) => (e.track ?? 0) === track && e.startTime < pastedEnd && e.startTime + e.duration > pasted.startTime)) {
+				while (
+					effectEntries.some(
+						(e) => (e.track ?? 0) === track && e.startTime < pastedEnd && e.startTime + e.duration > pasted.startTime
+					)
+				) {
 					track++;
 				}
 				pasted.track = track;
@@ -2060,7 +2190,6 @@
 			}
 		}
 	});
-
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
@@ -2082,160 +2211,230 @@
 			<!-- TOP ROW: Preview + Properties -->
 			<div class="preview-panel">
 				<div class="preview-main">
-				<div class="preview-player-area" class:image-drop-active={droppingImage} bind:this={previewPlayerAreaEl} ondragover={handleImageDragOver} ondragleave={handleImageDragLeave} ondrop={handleImageDrop}>
-					<!-- svelte-ignore a11y_media_has_caption -->
-					<video
-						bind:this={previewVideoEl}
-						ontimeupdate={handlePreviewTimeUpdate}
-						playsinline
-						class="preview-video preview-video-hidden"
-					></video>
-					<canvas
-						bind:this={verticalCanvasEl}
-						width={VERT_CANVAS_W}
-						height={VERT_CANVAS_H}
-						class="vertical-preview-canvas"
-					></canvas>
-					<!-- Effect overlays on video — positioned to match the video's actual rendered area -->
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<div
-						class="effect-overlay-container"
-						bind:this={overlayContainerEl}
-						style="left:{videoBounds.left}px;top:{videoBounds.top}px;width:{videoBounds.width}px;height:{videoBounds.height}px;right:auto;bottom:auto"
+						class="preview-player-area"
+						class:image-drop-active={droppingImage}
+						bind:this={previewPlayerAreaEl}
+						ondragover={handleImageDragOver}
+						ondragleave={handleImageDragLeave}
+						ondrop={handleImageDrop}
 					>
-						<!-- Zoomed overlays: zoom with the video -->
-						<div class="zoom-overlay-layer" style="{zoomOverlayTransform}; overflow: hidden; position: absolute; inset: 0; pointer-events: none">
-						{#each visibleEffects.filter(e => !e.drawAfterZoom) as entry (entry.id)}
-							{#if entry.type === 'twitch-chat'}
-								{@const pw = entry.panelWidth ?? 340}
-								{@const ph = entry.panelHeight ?? 1080}
-								{@const cs = entry.chatScale ?? 1}
-								<!-- svelte-ignore a11y_no_static_element_interactions -->
-								<div
-									class="chat-panel-placeholder"
-									class:bubble-selected={selectedEffectId === entry.id}
-									style="left: {entry.x * 100}%; top: {entry.y * 100}%; width: {pw * videoScale * cs}px; height: {ph * videoScale * cs}px; {overlayAnimStyle(entry, compositionTime)}; {overlayShadowStyle(entry)}"
-									onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
-									onpointermove={handleOverlayPointerMove}
-									onpointerup={handleOverlayPointerUp}
-								>
-									<div class="chat-panel-scaler" style="width:{pw}px;height:{ph}px;transform:scale({videoScale * cs});transform-origin:0 0">
-										{#if currentClipRegion && currentClipBounds}
-											<ChatPanelPreview
-												streamId={currentClipRegion.streamId}
-												localStart={currentClipBounds.localStart}
-												localEnd={currentClipBounds.localEnd}
-												currentTime={chatLocalTime}
-												chatOffset={entry.chatOffset ?? 0}
-												fontWeight={entry.chatFontWeight ?? 400}
-												{censorTerms}
-												ignoredIds={entry.chatIgnoredIds ?? []}
-												onignore={selectedEffectId === entry.id ? (msgId) => {
-													const cur = entry.chatIgnoredIds ?? [];
-													updateEffectEntry(entry.id, { chatIgnoredIds: [...cur, msgId] });
-												} : undefined}
-											/>
-										{:else}
-											<span class="chat-panel-label">Chat Panel</span>
+						<!-- svelte-ignore a11y_media_has_caption -->
+						<video
+							bind:this={previewVideoEl}
+							ontimeupdate={handlePreviewTimeUpdate}
+							playsinline
+							class="preview-video preview-video-hidden"
+						></video>
+						<canvas
+							bind:this={verticalCanvasEl}
+							width={VERT_CANVAS_W}
+							height={VERT_CANVAS_H}
+							class="vertical-preview-canvas"
+						></canvas>
+						<!-- Effect overlays on video — positioned to match the video's actual rendered area -->
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div
+							class="effect-overlay-container"
+							bind:this={overlayContainerEl}
+							style="left:{videoBounds.left}px;top:{videoBounds.top}px;width:{videoBounds.width}px;height:{videoBounds.height}px;right:auto;bottom:auto"
+						>
+							<!-- Zoomed overlays: zoom with the video -->
+							<div
+								class="zoom-overlay-layer"
+								style="{zoomOverlayTransform}; overflow: hidden; position: absolute; inset: 0; pointer-events: none"
+							>
+								{#each visibleEffects.filter((e) => !e.drawAfterZoom) as entry (entry.id)}
+									{#if entry.type === 'twitch-chat'}
+										{@const pw = entry.panelWidth ?? 340}
+										{@const ph = entry.panelHeight ?? 1080}
+										{@const cs = entry.chatScale ?? 1}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="chat-panel-placeholder"
+											class:bubble-selected={selectedEffectId === entry.id}
+											style="left: {entry.x * 100}%; top: {entry.y * 100}%; width: {pw *
+												videoScale *
+												cs}px; height: {ph * videoScale * cs}px; {overlayAnimStyle(
+												entry,
+												compositionTime
+											)}; {overlayShadowStyle(entry)}"
+											onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
+											onpointermove={handleOverlayPointerMove}
+											onpointerup={handleOverlayPointerUp}
+										>
+											<div
+												class="chat-panel-scaler"
+												style="width:{pw}px;height:{ph}px;transform:scale({videoScale * cs});transform-origin:0 0"
+											>
+												{#if currentClipRegion && currentClipBounds}
+													<ChatPanelPreview
+														streamId={currentClipRegion.streamId}
+														localStart={currentClipBounds.localStart}
+														localEnd={currentClipBounds.localEnd}
+														currentTime={chatLocalTime}
+														chatOffset={entry.chatOffset ?? 0}
+														fontWeight={entry.chatFontWeight ?? 400}
+														{censorTerms}
+														ignoredIds={entry.chatIgnoredIds ?? []}
+														onignore={selectedEffectId === entry.id
+															? (msgId) => {
+																	const cur = entry.chatIgnoredIds ?? [];
+																	updateEffectEntry(entry.id, { chatIgnoredIds: [...cur, msgId] });
+																}
+															: undefined}
+													/>
+												{:else}
+													<span class="chat-panel-label">Chat Panel</span>
+												{/if}
+											</div>
+										</div>
+									{:else if entry.type === 'image'}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="image-overlay"
+											class:bubble-selected={selectedEffectId === entry.id}
+											style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(
+												entry,
+												compositionTime
+											)}; {overlayShadowStyle(entry)}"
+											onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
+											onpointermove={handleOverlayPointerMove}
+											onpointerup={handleOverlayPointerUp}
+										>
+											{#if entry.imageId}
+												{@const imgScale = videoScale * (entry.imageScale ?? 1)}
+												<img
+													src="/api/overlay-image/{entry.imageId}"
+													alt="overlay"
+													style="{entry.imageWidth
+														? `width: ${entry.imageWidth * imgScale}px; height: ${(entry.imageHeight ?? entry.imageWidth) * imgScale}px;`
+														: `transform: scale(${imgScale}); transform-origin: 0 0;`} opacity: {entry.imageOpacity ??
+														1}; display: block;"
+													draggable="false"
+													onload={(e) => {
+														if (!entry.imageWidth || !entry.imageHeight) {
+															const img = e.target as HTMLImageElement;
+															updateEffectEntry(entry.id, {
+																imageWidth: img.naturalWidth,
+																imageHeight: img.naturalHeight
+															});
+														}
+													}}
+												/>
+											{/if}
+										</div>
+									{:else if entry.type === 'subtitle'}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="subtitle-overlay"
+											class:bubble-selected={selectedEffectId === entry.id}
+											style="left: {entry.x * 100}%; top: {entry.y * 100}%; max-width: {(entry.subtitleMaxWidth ??
+												900) * videoScale}px; font-size: {(entry.subtitleFontSize ?? 48) *
+												videoScale}px; font-weight: {entry.subtitleFontWeight ??
+												700}; font-family: '{entry.subtitleFontFamily ??
+												'Carlito'}', sans-serif; color: {entry.subtitleFontColor ??
+												'#FFFFFF'}; -webkit-text-stroke: {(entry.subtitleOutlineWidth ?? 4) *
+												videoScale}px {entry.subtitleOutlineColor ??
+												'#000000'}; paint-order: stroke fill; text-align: {entry.subtitleTextAlign ??
+												'center'}; {overlayAnimStyle(entry, compositionTime, true)}; {overlayShadowStyle(entry)}"
+											onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
+											onpointermove={handleOverlayPointerMove}
+											onpointerup={handleOverlayPointerUp}
+										>
+											{entry.subtitleText ?? 'Subtitle'}
+										</div>
+									{:else}
+										{@const msg = entry.twitchId ? chatMessageCache.get(entry.twitchId) : undefined}
+										{#if msg}
+											<!-- svelte-ignore a11y_no_static_element_interactions -->
+											<div
+												class="chat-bubble"
+												class:bubble-selected={selectedEffectId === entry.id}
+												style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(
+													entry,
+													compositionTime
+												)}; {overlayShadowStyle(entry)}"
+												onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
+												onpointermove={handleOverlayPointerMove}
+												onpointerup={handleOverlayPointerUp}
+											>
+												{#each msg.badges as badge}<img
+														class="bubble-badge"
+														src={badge.imageUrl}
+														alt={badge.title}
+														title={badge.title}
+													/>{/each}<span class="bubble-user" style="color: {msg.color || usernameColor(msg.username)}"
+													>{msg.username}</span
+												><span class="bubble-sep"
+													>:
+												</span>{#each msg.segments as seg}{#if seg.type === 'emote' && seg.emoteUrl}<img
+															class="bubble-emote"
+															src={seg.emoteUrl}
+															alt={seg.text}
+															title={seg.text}
+														/>{:else}<span class="bubble-text">{seg.text}</span>{/if}{/each}
+											</div>
 										{/if}
-									</div>
-								</div>
-							{:else if entry.type === 'image'}
-								<!-- svelte-ignore a11y_no_static_element_interactions -->
-								<div
-									class="image-overlay"
-									class:bubble-selected={selectedEffectId === entry.id}
-									style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(entry, compositionTime)}; {overlayShadowStyle(entry)}"
-									onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
-									onpointermove={handleOverlayPointerMove}
-									onpointerup={handleOverlayPointerUp}
-								>
-									{#if entry.imageId}
-										{@const imgScale = videoScale * (entry.imageScale ?? 1)}
-										<img
-											src="/api/overlay-image/{entry.imageId}"
-											alt="overlay"
-											style="{entry.imageWidth ? `width: ${entry.imageWidth * imgScale}px; height: ${(entry.imageHeight ?? entry.imageWidth) * imgScale}px;` : `transform: scale(${imgScale}); transform-origin: 0 0;`} opacity: {entry.imageOpacity ?? 1}; display: block;"
-											draggable="false"
-											onload={(e) => {
-												if (!entry.imageWidth || !entry.imageHeight) {
-													const img = e.target as HTMLImageElement;
-													updateEffectEntry(entry.id, { imageWidth: img.naturalWidth, imageHeight: img.naturalHeight });
-												}
-											}}
-										/>
 									{/if}
-								</div>
-							{:else if entry.type === 'subtitle'}
-								<!-- svelte-ignore a11y_no_static_element_interactions -->
-								<div
-									class="subtitle-overlay"
-									class:bubble-selected={selectedEffectId === entry.id}
-									style="left: {entry.x * 100}%; top: {entry.y * 100}%; max-width: {(entry.subtitleMaxWidth ?? 900) * videoScale}px; font-size: {(entry.subtitleFontSize ?? 48) * videoScale}px; font-weight: {entry.subtitleFontWeight ?? 700}; font-family: '{entry.subtitleFontFamily ?? 'Carlito'}', sans-serif; color: {entry.subtitleFontColor ?? '#FFFFFF'}; -webkit-text-stroke: {(entry.subtitleOutlineWidth ?? 4) * videoScale}px {entry.subtitleOutlineColor ?? '#000000'}; paint-order: stroke fill; text-align: {entry.subtitleTextAlign ?? 'center'}; {overlayAnimStyle(entry, compositionTime, true)}; {overlayShadowStyle(entry)}"
-									onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
-									onpointermove={handleOverlayPointerMove}
-									onpointerup={handleOverlayPointerUp}
-								>{entry.subtitleText ?? 'Subtitle'}</div>
-							{:else}
-								{@const msg = entry.twitchId ? chatMessageCache.get(entry.twitchId) : undefined}
-								{#if msg}
+								{/each}
+							</div>
+							<!-- Fixed overlays: stay in place regardless of zoom -->
+							{#each visibleEffects.filter((e) => e.drawAfterZoom) as entry (entry.id)}
+								{#if entry.type === 'subtitle'}
 									<!-- svelte-ignore a11y_no_static_element_interactions -->
 									<div
-										class="chat-bubble"
+										class="subtitle-overlay"
 										class:bubble-selected={selectedEffectId === entry.id}
-										style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(entry, compositionTime)}; {overlayShadowStyle(entry)}"
+										style="left: {entry.x * 100}%; top: {entry.y * 100}%; max-width: {(entry.subtitleMaxWidth ?? 900) *
+											videoScale}px; font-size: {(entry.subtitleFontSize ?? 48) *
+											videoScale}px; font-weight: {entry.subtitleFontWeight ??
+											700}; font-family: '{entry.subtitleFontFamily ??
+											'Carlito'}', sans-serif; color: {entry.subtitleFontColor ??
+											'#FFFFFF'}; -webkit-text-stroke: {(entry.subtitleOutlineWidth ?? 4) *
+											videoScale}px {entry.subtitleOutlineColor ??
+											'#000000'}; paint-order: stroke fill; text-align: {entry.subtitleTextAlign ??
+											'center'}; {overlayAnimStyle(entry, compositionTime, true)}; {overlayShadowStyle(entry)}"
 										onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
 										onpointermove={handleOverlayPointerMove}
 										onpointerup={handleOverlayPointerUp}
-									>{#each msg.badges as badge}<img class="bubble-badge" src={badge.imageUrl} alt={badge.title} title={badge.title} />{/each}<span class="bubble-user" style="color: {msg.color || usernameColor(msg.username)}">{msg.username}</span><span class="bubble-sep">: </span>{#each msg.segments as seg}{#if seg.type === 'emote' && seg.emoteUrl}<img class="bubble-emote" src={seg.emoteUrl} alt={seg.text} title={seg.text} />{:else}<span class="bubble-text">{seg.text}</span>{/if}{/each}</div>
+									>
+										{entry.subtitleText ?? 'Subtitle'}
+									</div>
+								{:else if entry.type === 'image'}
+									<!-- svelte-ignore a11y_no_static_element_interactions -->
+									<div
+										class="image-overlay"
+										class:bubble-selected={selectedEffectId === entry.id}
+										style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(
+											entry,
+											compositionTime
+										)}; {overlayShadowStyle(entry)}"
+										onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
+										onpointermove={handleOverlayPointerMove}
+										onpointerup={handleOverlayPointerUp}
+									>
+										{#if entry.imageId}
+											{@const imgScale = videoScale * (entry.imageScale ?? 1)}
+											<img
+												src="/api/overlay-image/{entry.imageId}"
+												alt="overlay"
+												style="{entry.imageWidth
+													? `width: ${entry.imageWidth * imgScale}px; height: ${(entry.imageHeight ?? entry.imageWidth) * imgScale}px;`
+													: `transform: scale(${imgScale}); transform-origin: 0 0;`} opacity: {entry.imageOpacity ??
+													1}; display: block;"
+												draggable="false"
+											/>
+										{/if}
+									</div>
 								{/if}
-							{/if}
-						{/each}
+							{/each}
 						</div>
-						<!-- Fixed overlays: stay in place regardless of zoom -->
-						{#each visibleEffects.filter(e => e.drawAfterZoom) as entry (entry.id)}
-							{#if entry.type === 'subtitle'}
-								<!-- svelte-ignore a11y_no_static_element_interactions -->
-								<div
-									class="subtitle-overlay"
-									class:bubble-selected={selectedEffectId === entry.id}
-									style="left: {entry.x * 100}%; top: {entry.y * 100}%; max-width: {(entry.subtitleMaxWidth ?? 900) * videoScale}px; font-size: {(entry.subtitleFontSize ?? 48) * videoScale}px; font-weight: {entry.subtitleFontWeight ?? 700}; font-family: '{entry.subtitleFontFamily ?? 'Carlito'}', sans-serif; color: {entry.subtitleFontColor ?? '#FFFFFF'}; -webkit-text-stroke: {(entry.subtitleOutlineWidth ?? 4) * videoScale}px {entry.subtitleOutlineColor ?? '#000000'}; paint-order: stroke fill; text-align: {entry.subtitleTextAlign ?? 'center'}; {overlayAnimStyle(entry, compositionTime, true)}; {overlayShadowStyle(entry)}"
-									onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
-									onpointermove={handleOverlayPointerMove}
-									onpointerup={handleOverlayPointerUp}
-								>{entry.subtitleText ?? 'Subtitle'}</div>
-							{:else if entry.type === 'image'}
-								<!-- svelte-ignore a11y_no_static_element_interactions -->
-								<div
-									class="image-overlay"
-									class:bubble-selected={selectedEffectId === entry.id}
-									style="left: {entry.x * 100}%; top: {entry.y * 100}%; {overlayAnimStyle(entry, compositionTime)}; {overlayShadowStyle(entry)}"
-									onpointerdown={(e) => handleOverlayPointerDown(e, entry.id)}
-									onpointermove={handleOverlayPointerMove}
-									onpointerup={handleOverlayPointerUp}
-								>
-									{#if entry.imageId}
-										{@const imgScale = videoScale * (entry.imageScale ?? 1)}
-										<img
-											src="/api/overlay-image/{entry.imageId}"
-											alt="overlay"
-											style="{entry.imageWidth ? `width: ${entry.imageWidth * imgScale}px; height: ${(entry.imageHeight ?? entry.imageWidth) * imgScale}px;` : `transform: scale(${imgScale}); transform-origin: 0 0;`} opacity: {entry.imageOpacity ?? 1}; display: block;"
-											draggable="false"
-										/>
-									{/if}
-								</div>
-							{/if}
-						{/each}
 					</div>
-				</div>
-				<div class="video-controls"></div>
+					<div class="video-controls"></div>
 				</div>
 				{#if chatPanelOpen}
-					<ClipChatPanel
-						clip={currentClipRegion}
-						currentLocalTime={chatLocalTime}
-						onseek={handleChatSeek}
-					/>
+					<ClipChatPanel clip={currentClipRegion} currentLocalTime={chatLocalTime} onseek={handleChatSeek} />
 				{/if}
 			</div>
 
@@ -2253,18 +2452,36 @@
 						{@const isSilence = selEffect.type === 'silence'}
 						<div class="props-header">
 							<h3 class="props-title">Effect Properties</h3>
-							<button class="btn-deselect" onclick={() => selectedEffectId = null} title="Deselect">&times;</button>
+							<button class="btn-deselect" onclick={() => (selectedEffectId = null)} title="Deselect">&times;</button>
 						</div>
 
 						<div class="props-info">
 							<div class="props-row">
 								<span class="props-label">Type</span>
-								<span class="props-value">{isSilence ? 'Silence' : isZoomPan ? 'Zoom & Pan' : isView ? 'View' : isChatPanel ? 'Chat Panel' : isSubtitle ? 'Subtitle' : isImage ? 'Image' : isAudio ? 'Audio' : 'Chat Message'}</span>
+								<span class="props-value"
+									>{isSilence
+										? 'Silence'
+										: isZoomPan
+											? 'Zoom & Pan'
+											: isView
+												? 'View'
+												: isChatPanel
+													? 'Chat Panel'
+													: isSubtitle
+														? 'Subtitle'
+														: isImage
+															? 'Image'
+															: isAudio
+																? 'Audio'
+																: 'Chat Message'}</span
+								>
 							</div>
 							{#if selEffect.type === 'chat-message'}
 								<div class="props-row">
 									<span class="props-label">Twitch ID</span>
-									<span class="props-value" style="font-size: 0.55rem; word-break: break-all">{selEffect.twitchId ?? '—'}</span>
+									<span class="props-value" style="font-size: 0.55rem; word-break: break-all"
+										>{selEffect.twitchId ?? '—'}</span
+									>
 								</div>
 							{/if}
 						</div>
@@ -2278,7 +2495,10 @@
 									min="0"
 									step="1"
 									value={selEffect.track ?? 0}
-									onchange={(e) => updateEffectEntry(selEffect.id, { track: Math.max(0, Math.round(+(e.target as HTMLInputElement).value)) })}
+									onchange={(e) =>
+										updateEffectEntry(selEffect.id, {
+											track: Math.max(0, Math.round(+(e.target as HTMLInputElement).value))
+										})}
 								/>
 							</div>
 							<div class="prop-field">
@@ -2289,7 +2509,8 @@
 									min="0"
 									step="0.1"
 									value={selEffect.startTime}
-									onchange={(e) => updateEffectEntry(selEffect.id, { startTime: +(e.target as HTMLInputElement).value })}
+									onchange={(e) =>
+										updateEffectEntry(selEffect.id, { startTime: +(e.target as HTMLInputElement).value })}
 								/>
 							</div>
 							<div class="prop-field">
@@ -2304,46 +2525,51 @@
 								/>
 							</div>
 							{#if !isView && !isAudio && !isZoomPan && !isSilence}
-							<div class="prop-field">
-								<label class="prop-label">X Position (0-1)</label>
-								<input
-									type="number"
-									class="prop-input"
-									min="0"
-									max="1"
-									step="0.01"
-									value={selEffect.x}
-									onchange={(e) => updateEffectEntry(selEffect.id, { x: +(e.target as HTMLInputElement).value })}
-								/>
-							</div>
-							<div class="prop-field">
-								<label class="prop-label">Y Position (0-1)</label>
-								<input
-									type="number"
-									class="prop-input"
-									min="0"
-									max="1"
-									step="0.01"
-									value={selEffect.y}
-									onchange={(e) => updateEffectEntry(selEffect.id, { y: +(e.target as HTMLInputElement).value })}
-								/>
-							</div>
+								<div class="prop-field">
+									<label class="prop-label">X Position (0-1)</label>
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
+										value={selEffect.x}
+										onchange={(e) => updateEffectEntry(selEffect.id, { x: +(e.target as HTMLInputElement).value })}
+									/>
+								</div>
+								<div class="prop-field">
+									<label class="prop-label">Y Position (0-1)</label>
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
+										value={selEffect.y}
+										onchange={(e) => updateEffectEntry(selEffect.id, { y: +(e.target as HTMLInputElement).value })}
+									/>
+								</div>
 							{/if}
 							{#if !isView && !isAudio && !isZoomPan && !isSilence}
-							<div class="prop-field">
-								<label class="prop-label">
-									<input type="checkbox"
-										checked={selEffect.drawAfterZoom ?? false}
-										onchange={(e) => updateEffectEntry(selEffect.id, { drawAfterZoom: (e.target as HTMLInputElement).checked || undefined })}
-									/>
-									Draw after zoom (fixed on screen)
-								</label>
-							</div>
+								<div class="prop-field">
+									<label class="prop-label">
+										<input
+											type="checkbox"
+											checked={selEffect.drawAfterZoom ?? false}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, {
+													drawAfterZoom: (e.target as HTMLInputElement).checked || undefined
+												})}
+										/>
+										Draw after zoom (fixed on screen)
+									</label>
+								</div>
 							{/if}
 							{#if isView}
 								<div class="prop-field">
 									<label class="prop-label">Source Type</label>
-									<select class="prop-input"
+									<select
+										class="prop-input"
 										value={selEffect.viewSourceType ?? 'custom'}
 										onchange={(e) => {
 											const val = (e.target as HTMLSelectElement).value;
@@ -2358,7 +2584,11 @@
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Source Track</label>
-									<input type="number" class="prop-input" min="0" step="1"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										step="1"
 										value={selEffect.viewSourceTrack ?? 0}
 										onchange={(e) => {
 											const val = Math.max(0, Math.round(+(e.target as HTMLInputElement).value));
@@ -2372,30 +2602,54 @@
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">X</label>
-										<input type="number" class="prop-input" min="0" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceStartX ?? 0}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceStartX: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceStartX: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">Y</label>
-										<input type="number" class="prop-input" min="0" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceStartY ?? 0}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceStartY: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceStartY: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">W</label>
-										<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0.05"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceStartW ?? 1}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceStartW: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceStartW: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">H</label>
-										<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0.05"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceStartH ?? 1}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceStartH: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceStartH: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
@@ -2403,30 +2657,54 @@
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">X</label>
-										<input type="number" class="prop-input" min="0" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceEndX ?? 0}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceEndX: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceEndX: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">Y</label>
-										<input type="number" class="prop-input" min="0" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceEndY ?? 0}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceEndY: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceEndY: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">W</label>
-										<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0.05"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceEndW ?? 1}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceEndW: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceEndW: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 									<div class="prop-field">
 										<label class="prop-label">H</label>
-										<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+										<input
+											type="number"
+											class="prop-input"
+											min="0.05"
+											max="1"
+											step="0.01"
 											value={selEffect.viewSourceEndH ?? 1}
-											onchange={(e) => updateEffectEntry(selEffect.id, { viewSourceEndH: +(e.target as HTMLInputElement).value })}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { viewSourceEndH: +(e.target as HTMLInputElement).value })}
 										/>
 									</div>
 								{/if}
@@ -2435,98 +2713,197 @@
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">X</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.viewDestX ?? 0}
-										onchange={(e) => updateEffectEntry(selEffect.id, { viewDestX: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { viewDestX: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Y</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.viewDestY ?? 0}
-										onchange={(e) => updateEffectEntry(selEffect.id, { viewDestY: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { viewDestY: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">W</label>
-									<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0.05"
+										max="1"
+										step="0.01"
 										value={selEffect.viewDestW ?? 1}
-										onchange={(e) => updateEffectEntry(selEffect.id, { viewDestW: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { viewDestW: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">H</label>
-									<input type="number" class="prop-input" min="0.05" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0.05"
+										max="1"
+										step="0.01"
 										value={selEffect.viewDestH ?? 1}
-										onchange={(e) => updateEffectEntry(selEffect.id, { viewDestH: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { viewDestH: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Dest Presets</label>
 									<div style="display:flex;gap:3px;flex-wrap:wrap">
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 1 })}>Full</button>
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 0.64 })}>Top</button>
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { viewDestX: 0, viewDestY: 0.64, viewDestW: 1, viewDestH: 0.36 })}>Bottom</button>
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { viewDestX: 0.72, viewDestY: 0.72, viewDestW: 0.26, viewDestH: 0.26 })}>PiP</button>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, { viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 1 })}
+											>Full</button
+										>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, { viewDestX: 0, viewDestY: 0, viewDestW: 1, viewDestH: 0.64 })}
+											>Top</button
+										>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, {
+													viewDestX: 0,
+													viewDestY: 0.64,
+													viewDestW: 1,
+													viewDestH: 0.36
+												})}>Bottom</button
+										>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, {
+													viewDestX: 0.72,
+													viewDestY: 0.72,
+													viewDestW: 0.26,
+													viewDestH: 0.26
+												})}>PiP</button
+										>
 									</div>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Z-Order</label>
-									<input type="number" class="prop-input" min="0" step="1"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										step="1"
 										value={selEffect.viewZOrder ?? 0}
-										onchange={(e) => updateEffectEntry(selEffect.id, { viewZOrder: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { viewZOrder: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 							{:else if isSilence}
-								<p style="font-size: 0.65rem; color: #94a3b8; margin: 4px 0">Mutes source audio during this window. Audio overlays are not affected.</p>
+								<p style="font-size: 0.65rem; color: #94a3b8; margin: 4px 0">
+									Mutes source audio during this window. Audio overlays are not affected.
+								</p>
 							{:else if isZoomPan}
 								<div class="prop-field">
 									<label class="prop-label">Start Scale</label>
-									<input type="number" class="prop-input" min="1" step="0.1"
+									<input
+										type="number"
+										class="prop-input"
+										min="1"
+										step="0.1"
 										value={selEffect.zoomStartScale ?? 1}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomStartScale: Math.max(1, +(e.target as HTMLInputElement).value) })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, {
+												zoomStartScale: Math.max(1, +(e.target as HTMLInputElement).value)
+											})}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">End Scale</label>
-									<input type="number" class="prop-input" min="1" step="0.1"
+									<input
+										type="number"
+										class="prop-input"
+										min="1"
+										step="0.1"
 										value={selEffect.zoomEndScale ?? 1.5}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomEndScale: Math.max(1, +(e.target as HTMLInputElement).value) })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, {
+												zoomEndScale: Math.max(1, +(e.target as HTMLInputElement).value)
+											})}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Pan Start X</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.zoomStartX ?? 0.5}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomStartX: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { zoomStartX: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Pan Start Y</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.zoomStartY ?? 0.5}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomStartY: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { zoomStartY: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Pan End X</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.zoomEndX ?? 0.5}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomEndX: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { zoomEndX: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Pan End Y</label>
-									<input type="number" class="prop-input" min="0" max="1" step="0.01"
+									<input
+										type="number"
+										class="prop-input"
+										min="0"
+										max="1"
+										step="0.01"
 										value={selEffect.zoomEndY ?? 0.5}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomEndY: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { zoomEndY: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Easing</label>
-									<select class="prop-input"
+									<select
+										class="prop-input"
 										value={selEffect.zoomEasing ?? 'linear'}
-										onchange={(e) => updateEffectEntry(selEffect.id, { zoomEasing: (e.target as HTMLSelectElement).value as any })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { zoomEasing: (e.target as HTMLSelectElement).value as any })}
 									>
 										<option value="linear">Linear</option>
 										<option value="ease-in">Ease In</option>
@@ -2538,9 +2915,45 @@
 								<div class="prop-field">
 									<label class="prop-label">Presets</label>
 									<div style="display:flex;gap:3px;flex-wrap:wrap">
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { zoomStartScale: 1, zoomEndScale: 1.3, zoomStartX: 0.5, zoomStartY: 0.5, zoomEndX: 0.5, zoomEndY: 0.5, zoomEasing: 'ease-in-out' })}>Ken Burns</button>
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { zoomStartScale: 1.5, zoomEndScale: 1.5, zoomStartX: 0.2, zoomEndX: 0.8, zoomStartY: 0.5, zoomEndY: 0.5, zoomEasing: 'ease-in-out' })}>Pan L→R</button>
-										<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { zoomStartScale: 1.5, zoomEndScale: 1.5, zoomStartX: 0.8, zoomEndX: 0.2, zoomStartY: 0.5, zoomEndY: 0.5, zoomEasing: 'ease-in-out' })}>Pan R→L</button>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, {
+													zoomStartScale: 1,
+													zoomEndScale: 1.3,
+													zoomStartX: 0.5,
+													zoomStartY: 0.5,
+													zoomEndX: 0.5,
+													zoomEndY: 0.5,
+													zoomEasing: 'ease-in-out'
+												})}>Ken Burns</button
+										>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, {
+													zoomStartScale: 1.5,
+													zoomEndScale: 1.5,
+													zoomStartX: 0.2,
+													zoomEndX: 0.8,
+													zoomStartY: 0.5,
+													zoomEndY: 0.5,
+													zoomEasing: 'ease-in-out'
+												})}>Pan L→R</button
+										>
+										<button
+											class="btn-tl btn-tl-sm"
+											onclick={() =>
+												updateEffectEntry(selEffect.id, {
+													zoomStartScale: 1.5,
+													zoomEndScale: 1.5,
+													zoomStartX: 0.8,
+													zoomEndX: 0.2,
+													zoomStartY: 0.5,
+													zoomEndY: 0.5,
+													zoomEasing: 'ease-in-out'
+												})}>Pan R→L</button
+										>
 									</div>
 								</div>
 							{:else if isChatPanel}
@@ -2553,7 +2966,8 @@
 										max="1920"
 										step="10"
 										value={selEffect.panelWidth ?? 340}
-										onchange={(e) => updateEffectEntry(selEffect.id, { panelWidth: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { panelWidth: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2565,7 +2979,8 @@
 										max="1920"
 										step="10"
 										value={selEffect.panelHeight ?? 1080}
-										onchange={(e) => updateEffectEntry(selEffect.id, { panelHeight: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { panelHeight: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2575,7 +2990,8 @@
 										class="prop-input"
 										step="1"
 										value={selEffect.chatOffset ?? 0}
-										onchange={(e) => updateEffectEntry(selEffect.id, { chatOffset: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { chatOffset: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2587,7 +3003,8 @@
 										max="5"
 										step="0.1"
 										value={selEffect.chatScale ?? 1}
-										onchange={(e) => updateEffectEntry(selEffect.id, { chatScale: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { chatScale: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2599,7 +3016,8 @@
 										max="900"
 										step="100"
 										value={selEffect.chatFontWeight ?? 400}
-										onchange={(e) => updateEffectEntry(selEffect.id, { chatFontWeight: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { chatFontWeight: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								{@const ignoredCount = selEffect.chatIgnoredIds?.length ?? 0}
@@ -2608,7 +3026,10 @@
 									<div style="display:flex;align-items:center;gap:6px">
 										<span class="props-value">{ignoredCount}</span>
 										{#if ignoredCount > 0}
-											<button class="btn-tl btn-tl-sm" onclick={() => updateEffectEntry(selEffect.id, { chatIgnoredIds: [] })}>Clear</button>
+											<button
+												class="btn-tl btn-tl-sm"
+												onclick={() => updateEffectEntry(selEffect.id, { chatIgnoredIds: [] })}>Clear</button
+											>
 										{/if}
 									</div>
 									{#if ignoredCount === 0}
@@ -2622,7 +3043,8 @@
 										class="prop-input prop-textarea"
 										rows="3"
 										value={selEffect.subtitleText ?? ''}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleText: (e.target as HTMLTextAreaElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleText: (e.target as HTMLTextAreaElement).value })}
 									></textarea>
 								</div>
 								<div class="prop-field">
@@ -2630,7 +3052,8 @@
 									<select
 										class="prop-input"
 										value={selEffect.subtitleFontFamily ?? 'Carlito'}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleFontFamily: (e.target as HTMLSelectElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleFontFamily: (e.target as HTMLSelectElement).value })}
 									>
 										<option value="Carlito">Carlito</option>
 										<option value="Inter">Inter</option>
@@ -2653,7 +3076,8 @@
 										max="200"
 										step="2"
 										value={selEffect.subtitleFontSize ?? 48}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleFontSize: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleFontSize: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2662,7 +3086,8 @@
 										type="color"
 										class="prop-input"
 										value={selEffect.subtitleFontColor ?? '#FFFFFF'}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleFontColor: (e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleFontColor: (e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2671,7 +3096,8 @@
 										type="color"
 										class="prop-input"
 										value={selEffect.subtitleOutlineColor ?? '#000000'}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleOutlineColor: (e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleOutlineColor: (e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2683,7 +3109,8 @@
 										max="20"
 										step="1"
 										value={selEffect.subtitleOutlineWidth ?? 4}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleOutlineWidth: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleOutlineWidth: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2695,7 +3122,8 @@
 										max="900"
 										step="100"
 										value={selEffect.subtitleFontWeight ?? 700}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleFontWeight: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleFontWeight: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2707,7 +3135,8 @@
 										max="1920"
 										step="10"
 										value={selEffect.subtitleMaxWidth ?? 900}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleMaxWidth: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { subtitleMaxWidth: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2715,7 +3144,10 @@
 									<select
 										class="prop-input"
 										value={selEffect.subtitleTextAlign ?? 'center'}
-										onchange={(e) => updateEffectEntry(selEffect.id, { subtitleTextAlign: (e.target as HTMLSelectElement).value as 'left' | 'center' | 'right' })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, {
+												subtitleTextAlign: (e.target as HTMLSelectElement).value as 'left' | 'center' | 'right'
+											})}
 									>
 										<option value="left">Left</option>
 										<option value="center">Center</option>
@@ -2726,7 +3158,11 @@
 								{#if selEffect.imageId}
 									<div class="prop-field">
 										<label class="prop-label">Preview</label>
-										<img src="/api/overlay-image/{selEffect.imageId}" alt="overlay" style="max-width: 100%; max-height: 80px; border-radius: 4px; margin-top: 2px" />
+										<img
+											src="/api/overlay-image/{selEffect.imageId}"
+											alt="overlay"
+											style="max-width: 100%; max-height: 80px; border-radius: 4px; margin-top: 2px"
+										/>
 									</div>
 								{/if}
 								<div class="prop-field">
@@ -2738,7 +3174,8 @@
 										max="5"
 										step="0.1"
 										value={selEffect.imageScale ?? 1}
-										onchange={(e) => updateEffectEntry(selEffect.id, { imageScale: +(e.target as HTMLInputElement).value })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { imageScale: +(e.target as HTMLInputElement).value })}
 									/>
 								</div>
 								<div class="prop-field">
@@ -2750,7 +3187,8 @@
 										max="1"
 										step="0.05"
 										value={selEffect.imageOpacity ?? 1}
-										oninput={(e) => updateEffectEntry(selEffect.id, { imageOpacity: +(e.target as HTMLInputElement).value })}
+										oninput={(e) =>
+											updateEffectEntry(selEffect.id, { imageOpacity: +(e.target as HTMLInputElement).value })}
 									/>
 									<span style="font-size: 0.6rem; color: #94a3b8">{(selEffect.imageOpacity ?? 1).toFixed(2)}</span>
 								</div>
@@ -2759,7 +3197,11 @@
 									<div class="prop-field">
 										<label class="prop-label">Preview</label>
 										<!-- svelte-ignore a11y_media_has_caption -->
-										<audio controls src="/api/overlay-audio/{selEffect.audioId}" style="width: 100%; height: 28px; margin-top: 2px"></audio>
+										<audio
+											controls
+											src="/api/overlay-audio/{selEffect.audioId}"
+											style="width: 100%; height: 28px; margin-top: 2px"
+										></audio>
 									</div>
 								{/if}
 								<div class="prop-field">
@@ -2771,9 +3213,12 @@
 										max="1"
 										step="0.05"
 										value={selEffect.audioVolume ?? 1}
-										oninput={(e) => updateEffectEntry(selEffect.id, { audioVolume: +(e.target as HTMLInputElement).value })}
+										oninput={(e) =>
+											updateEffectEntry(selEffect.id, { audioVolume: +(e.target as HTMLInputElement).value })}
 									/>
-									<span style="font-size: 0.6rem; color: #94a3b8">{((selEffect.audioVolume ?? 1) * 100).toFixed(0)}%</span>
+									<span style="font-size: 0.6rem; color: #94a3b8"
+										>{((selEffect.audioVolume ?? 1) * 100).toFixed(0)}%</span
+									>
 								</div>
 								<div class="prop-field">
 									<label class="prop-label">Audio Start (s)</label>
@@ -2783,7 +3228,10 @@
 										min="0"
 										step="0.1"
 										value={selEffect.audioOffset ?? 0}
-										onchange={(e) => updateEffectEntry(selEffect.id, { audioOffset: Math.max(0, +(e.target as HTMLInputElement).value) })}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, {
+												audioOffset: Math.max(0, +(e.target as HTMLInputElement).value)
+											})}
 									/>
 								</div>
 								{#if selEffect.audioDuration}
@@ -2796,206 +3244,238 @@
 						</div>
 
 						{#if !isAudio && !isZoomPan && !isSilence}
-						<div class="props-section">
-							<div class="prop-field" style="margin-top: 4px">
-								<label class="prop-label" style="font-weight:600;color:#94a3b8">Animation</label>
+							<div class="props-section">
+								<div class="prop-field" style="margin-top: 4px">
+									<label class="prop-label" style="font-weight:600;color:#94a3b8">Animation</label>
+								</div>
+								<div class="prop-field">
+									<label class="prop-label">In Effect</label>
+									<select
+										class="prop-input"
+										value={selEffect.animIn ?? 'none'}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { animIn: (e.target as HTMLSelectElement).value as any })}
+									>
+										<option value="none">None</option>
+										<option value="fade">Fade In</option>
+										<option value="grow">Grow</option>
+										<option value="shrink">Shrink</option>
+										<option value="slide-up">Slide Up</option>
+										<option value="slide-down">Slide Down</option>
+										<option value="slide-left">Slide Left</option>
+										<option value="slide-right">Slide Right</option>
+									</select>
+								</div>
+								{#if (selEffect.animIn ?? 'none') !== 'none'}
+									<div class="prop-field">
+										<label class="prop-label">In Easing</label>
+										<select
+											class="prop-input"
+											value={selEffect.animInEasing ?? 'ease-out'}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, { animInEasing: (e.target as HTMLSelectElement).value as any })}
+										>
+											<option value="linear">Linear</option>
+											<option value="ease-in">Ease In</option>
+											<option value="ease-out">Ease Out</option>
+											<option value="ease-in-out">Ease In-Out</option>
+											<option value="bounce">Bounce</option>
+										</select>
+									</div>
+								{/if}
+								<div class="prop-field">
+									<label class="prop-label">Out Effect</label>
+									<select
+										class="prop-input"
+										value={selEffect.animOut ?? 'none'}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { animOut: (e.target as HTMLSelectElement).value as any })}
+									>
+										<option value="none">None</option>
+										<option value="fade">Fade Out</option>
+										<option value="grow">Grow</option>
+										<option value="shrink">Shrink</option>
+										<option value="slide-up">Slide Up</option>
+										<option value="slide-down">Slide Down</option>
+										<option value="slide-left">Slide Left</option>
+										<option value="slide-right">Slide Right</option>
+									</select>
+								</div>
+								{#if (selEffect.animOut ?? 'none') !== 'none'}
+									<div class="prop-field">
+										<label class="prop-label">Out Easing</label>
+										<select
+											class="prop-input"
+											value={selEffect.animOutEasing ?? 'ease-in'}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, {
+													animOutEasing: (e.target as HTMLSelectElement).value as any
+												})}
+										>
+											<option value="linear">Linear</option>
+											<option value="ease-in">Ease In</option>
+											<option value="ease-out">Ease Out</option>
+											<option value="ease-in-out">Ease In-Out</option>
+											<option value="bounce">Bounce</option>
+										</select>
+									</div>
+								{/if}
+								<div class="prop-field">
+									<label class="prop-label">Anim Duration (s)</label>
+									<input
+										type="number"
+										class="prop-input"
+										min="0.1"
+										max="2"
+										step="0.05"
+										value={selEffect.animDuration ?? 0.3}
+										onchange={(e) =>
+											updateEffectEntry(selEffect.id, { animDuration: +(e.target as HTMLInputElement).value })}
+									/>
+								</div>
 							</div>
-							<div class="prop-field">
-								<label class="prop-label">In Effect</label>
-								<select
-									class="prop-input"
-									value={selEffect.animIn ?? 'none'}
-									onchange={(e) => updateEffectEntry(selEffect.id, { animIn: (e.target as HTMLSelectElement).value as any })}
-								>
-									<option value="none">None</option>
-									<option value="fade">Fade In</option>
-									<option value="grow">Grow</option>
-									<option value="shrink">Shrink</option>
-									<option value="slide-up">Slide Up</option>
-									<option value="slide-down">Slide Down</option>
-									<option value="slide-left">Slide Left</option>
-									<option value="slide-right">Slide Right</option>
-								</select>
-							</div>
-							{#if (selEffect.animIn ?? 'none') !== 'none'}
-							<div class="prop-field">
-								<label class="prop-label">In Easing</label>
-								<select
-									class="prop-input"
-									value={selEffect.animInEasing ?? 'ease-out'}
-									onchange={(e) => updateEffectEntry(selEffect.id, { animInEasing: (e.target as HTMLSelectElement).value as any })}
-								>
-									<option value="linear">Linear</option>
-									<option value="ease-in">Ease In</option>
-									<option value="ease-out">Ease Out</option>
-									<option value="ease-in-out">Ease In-Out</option>
-									<option value="bounce">Bounce</option>
-								</select>
-							</div>
-							{/if}
-							<div class="prop-field">
-								<label class="prop-label">Out Effect</label>
-								<select
-									class="prop-input"
-									value={selEffect.animOut ?? 'none'}
-									onchange={(e) => updateEffectEntry(selEffect.id, { animOut: (e.target as HTMLSelectElement).value as any })}
-								>
-									<option value="none">None</option>
-									<option value="fade">Fade Out</option>
-									<option value="grow">Grow</option>
-									<option value="shrink">Shrink</option>
-									<option value="slide-up">Slide Up</option>
-									<option value="slide-down">Slide Down</option>
-									<option value="slide-left">Slide Left</option>
-									<option value="slide-right">Slide Right</option>
-								</select>
-							</div>
-							{#if (selEffect.animOut ?? 'none') !== 'none'}
-							<div class="prop-field">
-								<label class="prop-label">Out Easing</label>
-								<select
-									class="prop-input"
-									value={selEffect.animOutEasing ?? 'ease-in'}
-									onchange={(e) => updateEffectEntry(selEffect.id, { animOutEasing: (e.target as HTMLSelectElement).value as any })}
-								>
-									<option value="linear">Linear</option>
-									<option value="ease-in">Ease In</option>
-									<option value="ease-out">Ease Out</option>
-									<option value="ease-in-out">Ease In-Out</option>
-									<option value="bounce">Bounce</option>
-								</select>
-							</div>
-							{/if}
-							<div class="prop-field">
-								<label class="prop-label">Anim Duration (s)</label>
-								<input
-									type="number"
-									class="prop-input"
-									min="0.1"
-									max="2"
-									step="0.05"
-									value={selEffect.animDuration ?? 0.3}
-									onchange={(e) => updateEffectEntry(selEffect.id, { animDuration: +(e.target as HTMLInputElement).value })}
-								/>
-							</div>
-						</div>
 						{/if}
 
 						{#if !isSilence}
-						<div class="props-section">
-							<div class="prop-field" style="margin-top: 4px">
-								<label class="prop-label" style="font-weight:600;color:#94a3b8">Shadow</label>
+							<div class="props-section">
+								<div class="prop-field" style="margin-top: 4px">
+									<label class="prop-label" style="font-weight:600;color:#94a3b8">Shadow</label>
+								</div>
+								<div class="prop-field">
+									<label class="prop-label">
+										<input
+											type="checkbox"
+											checked={!!selEffect.shadow}
+											onchange={() => {
+												if (selEffect.shadow) {
+													updateEffectEntry(selEffect.id, { shadow: undefined } as any);
+												} else {
+													updateEffectEntry(selEffect.id, {
+														shadow: { color: 'rgba(0,0,0,0.8)', blur: 4, offsetX: 2, offsetY: 2 }
+													});
+												}
+											}}
+										/>
+										Enable Shadow
+									</label>
+								</div>
+								{#if selEffect.shadow}
+									<div class="prop-field">
+										<label class="prop-label">Color</label>
+										<input
+											type="color"
+											class="prop-input"
+											value={(() => {
+												const m = selEffect.shadow!.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+												if (m) {
+													return '#' + [m[1], m[2], m[3]].map((v) => (+v).toString(16).padStart(2, '0')).join('');
+												}
+												return selEffect.shadow!.color;
+											})()}
+											onchange={(e) => {
+												const hex = (e.target as HTMLInputElement).value;
+												const r = parseInt(hex.slice(1, 3), 16),
+													g = parseInt(hex.slice(3, 5), 16),
+													b = parseInt(hex.slice(5, 7), 16);
+												const m = selEffect.shadow!.color.match(/([\d.]+)\)$/);
+												const a = m ? m[1] : '0.8';
+												updateEffectEntry(selEffect.id, {
+													shadow: { ...selEffect.shadow!, color: `rgba(${r},${g},${b},${a})` }
+												});
+											}}
+										/>
+									</div>
+									<div class="prop-field">
+										<label class="prop-label">Opacity</label>
+										<input
+											type="range"
+											class="prop-input"
+											min="0"
+											max="1"
+											step="0.05"
+											value={parseFloat(selEffect.shadow!.color.match(/([\d.]+)\)$/)?.[1] ?? '0.8')}
+											oninput={(e) => {
+												const opacity = +(e.target as HTMLInputElement).value;
+												const m = selEffect.shadow!.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+												const [r, g, b] = m ? [m[1], m[2], m[3]] : ['0', '0', '0'];
+												updateEffectEntry(selEffect.id, {
+													shadow: { ...selEffect.shadow!, color: `rgba(${r},${g},${b},${opacity})` }
+												});
+											}}
+										/>
+										<span style="font-size: 0.6rem; color: #94a3b8"
+											>{parseFloat(selEffect.shadow!.color.match(/([\d.]+)\)$/)?.[1] ?? '0.8').toFixed(2)}</span
+										>
+									</div>
+									<div class="prop-field">
+										<label class="prop-label">Blur</label>
+										<input
+											type="number"
+											class="prop-input"
+											min="0"
+											max="50"
+											step="1"
+											value={selEffect.shadow!.blur}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, {
+													shadow: { ...selEffect.shadow!, blur: +(e.target as HTMLInputElement).value }
+												})}
+										/>
+									</div>
+									<div class="prop-field">
+										<label class="prop-label">Offset X</label>
+										<input
+											type="number"
+											class="prop-input"
+											min="-50"
+											max="50"
+											step="1"
+											value={selEffect.shadow!.offsetX}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, {
+													shadow: { ...selEffect.shadow!, offsetX: +(e.target as HTMLInputElement).value }
+												})}
+										/>
+									</div>
+									<div class="prop-field">
+										<label class="prop-label">Offset Y</label>
+										<input
+											type="number"
+											class="prop-input"
+											min="-50"
+											max="50"
+											step="1"
+											value={selEffect.shadow!.offsetY}
+											onchange={(e) =>
+												updateEffectEntry(selEffect.id, {
+													shadow: { ...selEffect.shadow!, offsetY: +(e.target as HTMLInputElement).value }
+												})}
+										/>
+									</div>
+								{/if}
 							</div>
-							<div class="prop-field">
-								<label class="prop-label">
-									<input
-										type="checkbox"
-										checked={!!selEffect.shadow}
-										onchange={() => {
-											if (selEffect.shadow) {
-												updateEffectEntry(selEffect.id, { shadow: undefined } as any);
-											} else {
-												updateEffectEntry(selEffect.id, { shadow: { color: 'rgba(0,0,0,0.8)', blur: 4, offsetX: 2, offsetY: 2 } });
-											}
-										}}
-									/>
-									Enable Shadow
-								</label>
-							</div>
-							{#if selEffect.shadow}
-								<div class="prop-field">
-									<label class="prop-label">Color</label>
-									<input
-										type="color"
-										class="prop-input"
-										value={(() => { const m = selEffect.shadow!.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); if (m) { return '#' + [m[1],m[2],m[3]].map(v => (+v).toString(16).padStart(2,'0')).join(''); } return selEffect.shadow!.color; })()}
-										onchange={(e) => {
-											const hex = (e.target as HTMLInputElement).value;
-											const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-											const m = selEffect.shadow!.color.match(/([\d.]+)\)$/);
-											const a = m ? m[1] : '0.8';
-											updateEffectEntry(selEffect.id, { shadow: { ...selEffect.shadow!, color: `rgba(${r},${g},${b},${a})` } });
-										}}
-									/>
-								</div>
-								<div class="prop-field">
-									<label class="prop-label">Opacity</label>
-									<input
-										type="range"
-										class="prop-input"
-										min="0"
-										max="1"
-										step="0.05"
-										value={parseFloat(selEffect.shadow!.color.match(/([\d.]+)\)$/)?.[1] ?? '0.8')}
-										oninput={(e) => {
-											const opacity = +(e.target as HTMLInputElement).value;
-											const m = selEffect.shadow!.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-											const [r,g,b] = m ? [m[1],m[2],m[3]] : ['0','0','0'];
-											updateEffectEntry(selEffect.id, { shadow: { ...selEffect.shadow!, color: `rgba(${r},${g},${b},${opacity})` } });
-										}}
-									/>
-									<span style="font-size: 0.6rem; color: #94a3b8">{parseFloat(selEffect.shadow!.color.match(/([\d.]+)\)$/)?.[1] ?? '0.8').toFixed(2)}</span>
-								</div>
-								<div class="prop-field">
-									<label class="prop-label">Blur</label>
-									<input
-										type="number"
-										class="prop-input"
-										min="0"
-										max="50"
-										step="1"
-										value={selEffect.shadow!.blur}
-										onchange={(e) => updateEffectEntry(selEffect.id, { shadow: { ...selEffect.shadow!, blur: +(e.target as HTMLInputElement).value } })}
-									/>
-								</div>
-								<div class="prop-field">
-									<label class="prop-label">Offset X</label>
-									<input
-										type="number"
-										class="prop-input"
-										min="-50"
-										max="50"
-										step="1"
-										value={selEffect.shadow!.offsetX}
-										onchange={(e) => updateEffectEntry(selEffect.id, { shadow: { ...selEffect.shadow!, offsetX: +(e.target as HTMLInputElement).value } })}
-									/>
-								</div>
-								<div class="prop-field">
-									<label class="prop-label">Offset Y</label>
-									<input
-										type="number"
-										class="prop-input"
-										min="-50"
-										max="50"
-										step="1"
-										value={selEffect.shadow!.offsetY}
-										onchange={(e) => updateEffectEntry(selEffect.id, { shadow: { ...selEffect.shadow!, offsetY: +(e.target as HTMLInputElement).value } })}
-									/>
-								</div>
-							{/if}
-						</div>
 						{/if}
 
 						{#if !isChatPanel && !isView && !isSubtitle && !isImage && msg}
 							<div class="props-section">
 								<label class="prop-label">Message Preview</label>
 								<div class="effect-msg-preview">
-									<span class="bubble-user" style="color: {msg.color || usernameColor(msg.username)}">{msg.username}</span>:
+									<span class="bubble-user" style="color: {msg.color || usernameColor(msg.username)}"
+										>{msg.username}</span
+									>:
 									{msg.text}
 								</div>
 							</div>
 						{/if}
 
-						<button class="btn-remove-clip" onclick={() => removeEffectEntry(selEffect.id)}>
-							Remove Effect
-						</button>
+						<button class="btn-remove-clip" onclick={() => removeEffectEntry(selEffect.id)}> Remove Effect </button>
 					{/if}
 				{:else if selectedIndex !== null && entries[selectedIndex]}
 					{@const selEntry = entries[selectedIndex]}
 					{@const selClip = resolveClip(selEntry.clipId)}
 					<div class="props-header">
 						<h3 class="props-title">Clip Properties</h3>
-						<button class="btn-deselect" onclick={() => selectedIndex = null} title="Deselect">×</button>
+						<button class="btn-deselect" onclick={() => (selectedIndex = null)} title="Deselect">×</button>
 					</div>
 
 					{#if selClip}
@@ -3024,7 +3504,8 @@
 									max={clipRawDuration(selClip)}
 									step="0.1"
 									value={selEntry.trimStart ?? 0}
-									onchange={(e) => updateEntry(selectedIndex!, { trimStart: +(e.target as HTMLInputElement).value || undefined })}
+									onchange={(e) =>
+										updateEntry(selectedIndex!, { trimStart: +(e.target as HTMLInputElement).value || undefined })}
 								/>
 							</div>
 							<div class="prop-field">
@@ -3036,14 +3517,13 @@
 									max={clipRawDuration(selClip)}
 									step="0.1"
 									value={selEntry.trimEnd ?? 0}
-									onchange={(e) => updateEntry(selectedIndex!, { trimEnd: +(e.target as HTMLInputElement).value || undefined })}
+									onchange={(e) =>
+										updateEntry(selectedIndex!, { trimEnd: +(e.target as HTMLInputElement).value || undefined })}
 								/>
 							</div>
 						</div>
 
-						<button class="btn-remove-clip" onclick={() => removeEntry(selectedIndex!)}>
-							Remove Clip
-						</button>
+						<button class="btn-remove-clip" onclick={() => removeEntry(selectedIndex!)}> Remove Clip </button>
 					{:else}
 						<div class="props-info">
 							<span class="props-missing">Missing clip: {selEntry.clipId}</span>
@@ -3062,20 +3542,33 @@
 						</div>
 						<div class="prop-field">
 							<label class="prop-label" for="v-desc">Description</label>
-							<textarea id="v-desc" class="prop-input prop-textarea" bind:value={description} placeholder="Description..." rows="3"></textarea>
+							<textarea
+								id="v-desc"
+								class="prop-input prop-textarea"
+								bind:value={description}
+								placeholder="Description..."
+								rows="3"></textarea>
 						</div>
 						<div class="prop-field">
 							<label class="prop-label">Layout Presets</label>
 							<div style="display:flex;gap:4px;flex-wrap:wrap">
-								<button class="btn-tl btn-tl-sm" onclick={() => addViewEffect('top-bottom')} title="Gameplay top, camera bottom">Top/Bottom</button>
-								<button class="btn-tl btn-tl-sm" onclick={() => addViewEffect('pip')} title="Full frame + camera PiP">PiP</button>
-								<button class="btn-tl btn-tl-sm" onclick={() => addViewEffect('full')} title="Single full-frame view">Full</button>
+								<button
+									class="btn-tl btn-tl-sm"
+									onclick={() => addViewEffect('top-bottom')}
+									title="Gameplay top, camera bottom">Top/Bottom</button
+								>
+								<button class="btn-tl btn-tl-sm" onclick={() => addViewEffect('pip')} title="Full frame + camera PiP"
+									>PiP</button
+								>
+								<button class="btn-tl btn-tl-sm" onclick={() => addViewEffect('full')} title="Single full-frame view"
+									>Full</button
+								>
 							</div>
 						</div>
 					</div>
 
 					<div class="props-section">
-						<button class="prop-label censor-toggle" onclick={() => censorExpanded = !censorExpanded}>
+						<button class="prop-label censor-toggle" onclick={() => (censorExpanded = !censorExpanded)}>
 							Censor Terms ({censorTerms.length}) {censorExpanded ? '\u25B4' : '\u25BE'}
 						</button>
 						{#if censorExpanded}
@@ -3085,7 +3578,9 @@
 									class="prop-input"
 									placeholder="Add term..."
 									bind:value={newCensorTerm}
-									onkeydown={(e) => { if (e.key === 'Enter') handleAddCensorTerm(); }}
+									onkeydown={(e) => {
+										if (e.key === 'Enter') handleAddCensorTerm();
+									}}
 								/>
 								<button class="btn-censor-add" onclick={handleAddCensorTerm}>+</button>
 							</div>
@@ -3158,29 +3653,68 @@
 						</span>
 					{/if}
 					<div class="tl-spacer"></div>
-					<button class="btn-tl btn-tl-sm" onclick={() => { showClipPicker = !showClipPicker; }} title="Add clips">
+					<button
+						class="btn-tl btn-tl-sm"
+						onclick={() => {
+							showClipPicker = !showClipPicker;
+						}}
+						title="Add clips"
+					>
 						{showClipPicker ? 'Done' : '+ Add Clips'}
 					</button>
-					<button class="btn-tl btn-tl-sm btn-fx" onclick={() => { addingEffect = !addingEffect; }} title="Add chat message effect">
+					<button
+						class="btn-tl btn-tl-sm btn-fx"
+						onclick={() => {
+							addingEffect = !addingEffect;
+						}}
+						title="Add chat message effect"
+					>
 						{addingEffect ? 'Cancel' : '+ Chat Msg'}
 					</button>
-					<button class="btn-tl btn-tl-sm btn-fx-chat" onclick={addTwitchChatEffect} title="Add scrolling chat panel effect">
+					<button
+						class="btn-tl btn-tl-sm btn-fx-chat"
+						onclick={addTwitchChatEffect}
+						title="Add scrolling chat panel effect"
+					>
 						+ Chat Panel
 					</button>
 					<button class="btn-tl btn-tl-sm btn-fx-zoom" onclick={() => addViewEffect()} title="Add view effect">
 						+ View
 					</button>
-					<button class="btn-tl btn-tl-sm btn-fx-zoompan" onclick={() => addZoomPanEffect()} title="Add zoom & pan effect">
+					<button
+						class="btn-tl btn-tl-sm btn-fx-zoompan"
+						onclick={() => addZoomPanEffect()}
+						title="Add zoom & pan effect"
+					>
 						+ Zoom
 					</button>
-					<button class="btn-tl btn-tl-sm btn-fx-silence" onclick={addSilenceEffect} title="Mute source audio during this window">
+					<button
+						class="btn-tl btn-tl-sm btn-fx-silence"
+						onclick={addSilenceEffect}
+						title="Mute source audio during this window"
+					>
 						+ Silence
 					</button>
-					<button class="btn-tl btn-tl-sm btn-fx-subtitle" onclick={addSubtitleEffect} title="Add subtitle text overlay">
+					<button
+						class="btn-tl btn-tl-sm btn-fx-subtitle"
+						onclick={addSubtitleEffect}
+						title="Add subtitle text overlay"
+					>
 						+ Subtitle
 					</button>
-					<span class="btn-tl btn-tl-sm btn-fx-image" title="Drag an image file onto the video preview to add an image overlay" style="cursor: default; opacity: 0.7">+ Image (Drop)</span>
-					<button class="btn-tl btn-tl-sm" class:btn-chat-active={chatPanelOpen} onclick={() => { chatPanelOpen = !chatPanelOpen; }} title="Toggle chat panel">
+					<span
+						class="btn-tl btn-tl-sm btn-fx-image"
+						title="Drag an image file onto the video preview to add an image overlay"
+						style="cursor: default; opacity: 0.7">+ Image (Drop)</span
+					>
+					<button
+						class="btn-tl btn-tl-sm"
+						class:btn-chat-active={chatPanelOpen}
+						onclick={() => {
+							chatPanelOpen = !chatPanelOpen;
+						}}
+						title="Toggle chat panel"
+					>
 						{chatPanelOpen ? 'Hide Chat' : 'Chat'}
 					</button>
 					<div class="tl-spacer"></div>
@@ -3192,12 +3726,7 @@
 				<!-- Clip picker overlay -->
 				{#if showClipPicker}
 					<div class="clip-picker-overlay">
-						<input
-							type="text"
-							class="picker-search"
-							bind:value={pickerFilter}
-							placeholder="Search clips..."
-						/>
+						<input type="text" class="picker-search" bind:value={pickerFilter} placeholder="Search clips..." />
 						<div class="picker-list">
 							{#each pickerClips as clip (clip.id)}
 								<div class="picker-item">
@@ -3243,11 +3772,19 @@
 						<div class="tl-ruler-spacer"></div>
 						{#each { length: effectTrackCount } as _, i}
 							{@const trackIdx = effectTrackCount - 1 - i}
-							<div class="tl-label-row" style="height: 30px"><span class="tl-label-icon" style="color: #38bdf8">[FX{trackIdx > 0 ? trackIdx : ''}]</span><span class="tl-label-text">Effects</span></div>
+							<div class="tl-label-row" style="height: 30px">
+								<span class="tl-label-icon" style="color: #38bdf8">[FX{trackIdx > 0 ? trackIdx : ''}]</span><span
+									class="tl-label-text">Effects</span
+								>
+							</div>
 						{/each}
 						{#each { length: videoTrackCount } as _, i}
 							{@const vTrackIdx = videoTrackCount - 1 - i}
-							<div class="tl-label-row" style="height: 64px"><span class="tl-label-icon">[V{vTrackIdx > 0 ? vTrackIdx : ''}]</span><span class="tl-label-text">Video</span></div>
+							<div class="tl-label-row" style="height: 64px">
+								<span class="tl-label-icon">[V{vTrackIdx > 0 ? vTrackIdx : ''}]</span><span class="tl-label-text"
+									>Video</span
+								>
+							</div>
 						{/each}
 					</div>
 
@@ -3279,7 +3816,9 @@
 									{#each effectEntries.filter((e) => (e.track ?? 0) === trackIdx) as entry (entry.id)}
 										{@const leftPx = entry.startTime * pixelsPerSecond}
 										{@const widthPx = entry.duration * pixelsPerSecond}
-										{@const isVisible = leftPx + widthPx > viewportLeft - CULL_MARGIN && leftPx < viewportLeft + viewportWidth + CULL_MARGIN}
+										{@const isVisible =
+											leftPx + widthPx > viewportLeft - CULL_MARGIN &&
+											leftPx < viewportLeft + viewportWidth + CULL_MARGIN}
 										{@const isSelected = selectedEffectId === entry.id}
 										{@const emsg = entry.twitchId ? chatMessageCache.get(entry.twitchId) : undefined}
 										{@const isChatPanel = entry.type === 'twitch-chat'}
@@ -3300,14 +3839,19 @@
 												onmousedown={(e) => handleEffectMoveStart(e, entry.id)}
 											>
 												<!-- svelte-ignore a11y_no_static_element_interactions -->
-												<div class="trim-handle trim-handle-start" onmousedown={(e) => handleEffectTrimStart(e, entry.id)}></div>
+												<div
+													class="trim-handle trim-handle-start"
+													onmousedown={(e) => handleEffectTrimStart(e, entry.id)}
+												></div>
 												<span class="clip-label" style="font-size: 0.55rem">
 													{#if entry.type === 'view'}
 														View{entry.viewSourceType ? ` (${entry.viewSourceType})` : ''}
 													{:else if isChatPanel}
 														Chat Panel
 													{:else if entry.type === 'subtitle'}
-														{entry.subtitleText?.slice(0, 20) ?? 'Subtitle'}{(entry.subtitleText?.length ?? 0) > 20 ? '...' : ''}
+														{entry.subtitleText?.slice(0, 20) ?? 'Subtitle'}{(entry.subtitleText?.length ?? 0) > 20
+															? '...'
+															: ''}
 													{:else if entry.type === 'image'}
 														Image
 													{:else if entry.type === 'audio'}
@@ -3321,7 +3865,10 @@
 													{/if}
 												</span>
 												<!-- svelte-ignore a11y_no_static_element_interactions -->
-												<div class="trim-handle trim-handle-end" onmousedown={(e) => handleEffectTrimEnd(e, entry.id)}></div>
+												<div
+													class="trim-handle trim-handle-end"
+													onmousedown={(e) => handleEffectTrimEnd(e, entry.id)}
+												></div>
 											</div>
 										{/if}
 									{/each}
@@ -3336,26 +3883,30 @@
 									{#each vTrackLayout as cl (cl.entry.clipId + '-' + cl.index)}
 										{@const leftPx = cl.startOffset * pixelsPerSecond}
 										{@const widthPx = cl.effectiveDuration * pixelsPerSecond}
-										{@const isVisible = leftPx + widthPx > viewportLeft - CULL_MARGIN && leftPx < viewportLeft + viewportWidth + CULL_MARGIN}
+										{@const isVisible =
+											leftPx + widthPx > viewportLeft - CULL_MARGIN &&
+											leftPx < viewportLeft + viewportWidth + CULL_MARGIN}
 										{@const isSelected = selectedIndex === cl.index}
-										{@const isDragging = (dragMode === 'reorder' || dragMode === 'move-track') && dragEntryIndex === cl.index}
+										{@const isDragging =
+											(dragMode === 'reorder' || dragMode === 'move-track') && dragEntryIndex === cl.index}
 										{#if isVisible}
 											<!-- svelte-ignore a11y_no_static_element_interactions -->
 											<div
 												class="clip-block"
 												class:selected={isSelected}
 												class:dragging={isDragging}
-												style="left: {leftPx + (isDragging ? dragPreviewDelta : 0)}px; width: {widthPx}px; background: {cl.color};"
+												style="left: {leftPx +
+													(isDragging ? dragPreviewDelta : 0)}px; width: {widthPx}px; background: {cl.color};"
 												onclick={(e) => handleClipClick(e, cl.index)}
 												onmousedown={(e) => handleReorderStart(e, cl.index)}
 											>
-												<canvas
-													class="clip-waveform-canvas"
-													use:clipWaveformAction={() => cl.index}
-												></canvas>
+												<canvas class="clip-waveform-canvas" use:clipWaveformAction={() => cl.index}></canvas>
 												<!-- Trim handles -->
 												<!-- svelte-ignore a11y_no_static_element_interactions -->
-												<div class="trim-handle trim-handle-start" onmousedown={(e) => handleTrimStart(e, cl.index)}></div>
+												<div
+													class="trim-handle trim-handle-start"
+													onmousedown={(e) => handleTrimStart(e, cl.index)}
+												></div>
 												<span class="clip-label">
 													{#if cl.clip}
 														<span class="clip-ch">{clipChannel(cl.clip)}</span>
@@ -3372,7 +3923,8 @@
 
 									<!-- Drop indicator for reorder (track 0 only) -->
 									{#if vTrackIdx === 0 && dragMode === 'reorder' && dragInsertIndex !== null}
-										{@const insertOffset = dragInsertIndex < clipLayout.length ? clipLayout[dragInsertIndex].startOffset : totalDuration}
+										{@const insertOffset =
+											dragInsertIndex < clipLayout.length ? clipLayout[dragInsertIndex].startOffset : totalDuration}
 										<div class="drop-indicator" style="left: {insertOffset * pixelsPerSecond}px"></div>
 									{/if}
 								</div>
@@ -3390,9 +3942,7 @@
 				</div>
 
 				{#if entries.length === 0}
-					<div class="tl-empty">
-						No clips — click "+ Add Clips" to start building your composition
-					</div>
+					<div class="tl-empty">No clips — click "+ Add Clips" to start building your composition</div>
 				{/if}
 			</div>
 		</div>
@@ -4539,7 +5089,11 @@
 		user-select: none;
 		touch-action: none;
 		color: #efeff1;
-		font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+		font-family:
+			'Inter',
+			-apple-system,
+			BlinkMacSystemFont,
+			sans-serif;
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 	}
 
@@ -4559,7 +5113,11 @@
 		line-height: 1.3;
 		user-select: none;
 		touch-action: none;
-		font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+		font-family:
+			'Inter',
+			-apple-system,
+			BlinkMacSystemFont,
+			sans-serif;
 	}
 
 	.subtitle-overlay.bubble-selected {

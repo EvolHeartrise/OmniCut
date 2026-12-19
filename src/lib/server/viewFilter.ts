@@ -131,8 +131,11 @@ export function buildViewCropScale(
 	}
 
 	// Custom/animated source crop — use animated crop expressions
-	const isStatic = view.srcStartW === view.srcEndW && view.srcStartH === view.srcEndH
-		&& view.srcStartX === view.srcEndX && view.srcStartY === view.srcEndY;
+	const isStatic =
+		view.srcStartW === view.srcEndW &&
+		view.srcStartH === view.srcEndH &&
+		view.srcStartX === view.srcEndX &&
+		view.srcStartY === view.srcEndY;
 
 	if (isStatic) {
 		// Static crop — simple integer crop (clamp so region doesn't exceed source)

@@ -62,9 +62,7 @@
 	let settingsLanguage = $state('');
 
 	let capturingVodLogins = $derived(
-		new Set(
-			$streams.filter((s) => s.status !== 'stopped').map((s) => s.channel.toLowerCase())
-		)
+		new Set($streams.filter((s) => s.status !== 'stopped').map((s) => s.channel.toLowerCase()))
 	);
 
 	// --- VOD browser state ---
@@ -377,7 +375,7 @@
 	{#if sortedChannels.length > 0}
 		<div class="channel-list">
 			{#each sortedChannels as channel (channel.login)}
-					{@const isVodCapturing = capturingVodLogins.has(channel.login.toLowerCase())}
+				{@const isVodCapturing = capturingVodLogins.has(channel.login.toLowerCase())}
 				{@const langBadge = getLanguageBadge(channel.login)}
 				<div class="channel-row" class:offline={!channel.isLive}>
 					<div class="channel-pfp">
@@ -417,10 +415,8 @@
 						</div>
 
 						{#if channel.hasVod}
-							<button
-								class="capture-btn vod"
-								disabled={isVodCapturing || loading}
-								onclick={() => handleAddVod(channel)}>VOD</button
+							<button class="capture-btn vod" disabled={isVodCapturing || loading} onclick={() => handleAddVod(channel)}
+								>VOD</button
 							>
 						{/if}
 					{/if}
@@ -443,10 +439,8 @@
 						</svg>
 					</button>
 
-					<button
-						class="remove-btn"
-						onclick={() => removeFromWatchlist(channel.login)}
-						title="Remove from watchlist">&times;</button
+					<button class="remove-btn" onclick={() => removeFromWatchlist(channel.login)} title="Remove from watchlist"
+						>&times;</button
 					>
 				</div>
 

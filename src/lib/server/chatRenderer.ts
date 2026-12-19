@@ -112,7 +112,10 @@ async function decodeImage(buf: Buffer): Promise<CachedImage> {
 			return { frames, delays, totalDuration };
 		}
 	} catch (err) {
-		console.warn(`[chat-renderer] sharp animated decode failed, falling back to static:`, err instanceof Error ? err.message : err);
+		console.warn(
+			`[chat-renderer] sharp animated decode failed, falling back to static:`,
+			err instanceof Error ? err.message : err
+		);
 	}
 	// Static image
 	return loadImage(buf);
@@ -176,7 +179,10 @@ function applyCensoring(
 
 	const result: LineSegment[] = [];
 	for (const seg of segments) {
-		if (seg.type !== 'text' || !seg.text) { result.push(seg); continue; }
+		if (seg.type !== 'text' || !seg.text) {
+			result.push(seg);
+			continue;
+		}
 		let lastIndex = 0;
 		let hadMatch = false;
 		for (const match of seg.text.matchAll(re)) {
@@ -218,7 +224,7 @@ export function prepareMessages(
 	censorTerms?: string[]
 ): { prepared: PreparedMessage[]; hasAnimated: boolean } {
 	const PANEL_W = 340;
-	const maxWidth = overrideMaxWidth ?? (PANEL_W - CHAT_PAD_X * 2);
+	const maxWidth = overrideMaxWidth ?? PANEL_W - CHAT_PAD_X * 2;
 	const { font: chatFont, boldFont: chatBoldFont } = buildChatFonts(fontWeight);
 	let hasAnimated = false;
 

@@ -6,16 +6,13 @@ import { z } from 'zod';
 import type { ToolRegistrar } from './types.js';
 import { textResult, jsonResult } from './types.js';
 import { loadWatchlist } from '../db/index.js';
-import {
-	fetchTwitchChannel,
-	twitchGql, CHANNEL_VODS_GQL, mapVideoEdges, type VideoEdge
-} from '../twitchApi.js';
+import { fetchTwitchChannel, twitchGql, CHANNEL_VODS_GQL, mapVideoEdges, type VideoEdge } from '../twitchApi.js';
 
 export function registerChannelTools(server: ToolRegistrar): void {
 	// --- lookup_channel ---
 	server.tool(
 		'lookup_channel',
-		'Look up a channel\'s live status, title, game, and viewer count.',
+		"Look up a channel's live status, title, game, and viewer count.",
 		{
 			channel: z.string().describe('Channel login'),
 			platform: z.enum(['twitch']).optional().default('twitch')
@@ -25,7 +22,10 @@ export function registerChannelTools(server: ToolRegistrar): void {
 				const info = await fetchTwitchChannel(channel);
 				return jsonResult(info);
 			} catch (err) {
-				return textResult(`Failed to look up channel "${channel}": ${err instanceof Error ? err.message : String(err)}`, true);
+				return textResult(
+					`Failed to look up channel "${channel}": ${err instanceof Error ? err.message : String(err)}`,
+					true
+				);
 			}
 		}
 	);
@@ -62,7 +62,10 @@ export function registerChannelTools(server: ToolRegistrar): void {
 
 				return jsonResult({ vods, cursor: lastCursor, hasNextPage });
 			} catch (err) {
-				return textResult(`Failed to fetch VODs for "${login}": ${err instanceof Error ? err.message : String(err)}`, true);
+				return textResult(
+					`Failed to fetch VODs for "${login}": ${err instanceof Error ? err.message : String(err)}`,
+					true
+				);
 			}
 		}
 	);

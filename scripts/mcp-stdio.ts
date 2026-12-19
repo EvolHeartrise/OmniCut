@@ -88,17 +88,11 @@ async function forwardToServer(message: unknown): Promise<void> {
 			}
 		} else if (!response.ok) {
 			const errorText = await response.text();
-			process.stderr.write(
-				`[mcp-stdio] HTTP ${response.status}: ${errorText}\n`
-			);
+			process.stderr.write(`[mcp-stdio] HTTP ${response.status}: ${errorText}\n`);
 		}
 	} catch (err) {
-		process.stderr.write(
-			`[mcp-stdio] Connection error: ${err instanceof Error ? err.message : String(err)}\n`
-		);
-		process.stderr.write(
-			`[mcp-stdio] Is OmniCut running at ${OMNICUT_URL}?\n`
-		);
+		process.stderr.write(`[mcp-stdio] Connection error: ${err instanceof Error ? err.message : String(err)}\n`);
+		process.stderr.write(`[mcp-stdio] Is OmniCut running at ${OMNICUT_URL}?\n`);
 	}
 }
 

@@ -40,10 +40,10 @@ Then open `http://localhost:5173` and start adding Twitch channels.
 
 ## Keyboard Shortcuts
 
-| Key | Action |
-|-----|--------|
-| `1`-`6` | Focus/unfocus stream by position |
-| `Escape` | Unfocus all streams |
+| Key      | Action                           |
+| -------- | -------------------------------- |
+| `1`-`6`  | Focus/unfocus stream by position |
+| `Escape` | Unfocus all streams              |
 
 ## Architecture
 

@@ -63,4 +63,3 @@ export async function renderImageOverlay(opts: {
 	fs.copyFileSync(imgFilePath, opts.outputPath);
 	return { pngPath: opts.outputPath, width: scaledW, height: scaledH, padLeft: 0, padTop: 0 };
 }
-

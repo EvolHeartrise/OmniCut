@@ -70,12 +70,12 @@ export interface ClipEncodeOptions {
  * Build FFmpeg volume filter expressions that mute audio during silence windows.
  * Each window produces a volume=enable='between(t,T0,T1)':volume=0 segment.
  */
-function buildSilenceFilter(
-	windows: { localStart: number; localEnd: number }[],
-	trimStart: number
-): string {
+function buildSilenceFilter(windows: { localStart: number; localEnd: number }[], trimStart: number): string {
 	return windows
-		.map(w => `volume=enable='between(t,${(trimStart + w.localStart).toFixed(3)},${(trimStart + w.localEnd).toFixed(3)})':volume=0`)
+		.map(
+			(w) =>
+				`volume=enable='between(t,${(trimStart + w.localStart).toFixed(3)},${(trimStart + w.localEnd).toFixed(3)})':volume=0`
+		)
 		.join(',');
 }
 
@@ -85,11 +85,27 @@ function buildSilenceFilter(
  */
 export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 	const {
-		resolved, clipIdx, outW, outH, srcW, srcH, fps,
-		allEffects, clipViews, clipZoomPans, audioOverlays, camBounds,
-		useNvenc, tempDir, baseVideoFilter, gop,
-		extraOutputArgs, audioMapFallback, logTag,
-		extraTrackInputs, silenceWindows
+		resolved,
+		clipIdx,
+		outW,
+		outH,
+		srcW,
+		srcH,
+		fps,
+		allEffects,
+		clipViews,
+		clipZoomPans,
+		audioOverlays,
+		camBounds,
+		useNvenc,
+		tempDir,
+		baseVideoFilter,
+		gop,
+		extraOutputArgs,
+		audioMapFallback,
+		logTag,
+		extraTrackInputs,
+		silenceWindows
 	} = opts;
 
 	const { dur, seekOffset, mp4Path } = resolved;
@@ -118,20 +134,20 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 
 		for (let ti = 0; ti < extraTrackInputs.length; ti++) {
 			const et = extraTrackInputs[ti];
-			extraInputs.push(
-				'-ss', et.seekOffset.toFixed(3),
-				'-t', et.dur.toFixed(3),
-				'-i', et.mp4Path
-			);
+			extraInputs.push('-ss', et.seekOffset.toFixed(3), '-t', et.dur.toFixed(3), '-i', et.mp4Path);
 			trackInputLabels.set(et.track, `t${et.track}`);
 		}
 	}
 
 	if (hasOverlays || hasViews || hasZoomPans || hasExtraTracks) {
 		if (allEffects.length > 0) {
-			console.log(`[${tag}] Clip ${clipIdx}: ${allEffects.length} overlay(s), ${clipViews.length} views, ${trackCount} extra tracks, ss=${seekOffset.toFixed(3)} t=${dur.toFixed(3)}`);
+			console.log(
+				`[${tag}] Clip ${clipIdx}: ${allEffects.length} overlay(s), ${clipViews.length} views, ${trackCount} extra tracks, ss=${seekOffset.toFixed(3)} t=${dur.toFixed(3)}`
+			);
 			for (const eff of allEffects) {
-				console.log(`[${tag}]   overlay: pos=(${eff.x},${eff.y}) local=[${eff.localStart.toFixed(3)},${eff.localEnd.toFixed(3)}] raw=${!!eff.rawVideo} piped=${!!eff.deferredRender}`);
+				console.log(
+					`[${tag}]   overlay: pos=(${eff.x},${eff.y}) local=[${eff.localStart.toFixed(3)},${eff.localEnd.toFixed(3)}] raw=${!!eff.rawVideo} piped=${!!eff.deferredRender}`
+				);
 			}
 		}
 
@@ -145,10 +161,14 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 					const fd = fs.openSync(rawPath, 'w');
 					try {
 						await eff.deferredRender({
-							write(buf: Buffer) { fs.writeSync(fd, buf); },
+							write(buf: Buffer) {
+								fs.writeSync(fd, buf);
+							},
 							async flush() {}
 						});
-					} finally { fs.closeSync(fd); }
+					} finally {
+						fs.closeSync(fd);
+					}
 					eff.videoPath = rawPath;
 					eff.deferredRender = undefined;
 				}
@@ -160,17 +180,19 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 			if (eff.rawVideo) {
 				extraInputs.push(
 					...itsoffset,
-					'-f', 'rawvideo', '-pix_fmt', 'rgba',
-					'-s', `${eff.rawVideo.width}x${eff.rawVideo.height}`,
-					'-r', `${eff.rawVideo.fps}`,
-					'-i', eff.deferredRender ? 'pipe:0' : eff.videoPath!
+					'-f',
+					'rawvideo',
+					'-pix_fmt',
+					'rgba',
+					'-s',
+					`${eff.rawVideo.width}x${eff.rawVideo.height}`,
+					'-r',
+					`${eff.rawVideo.fps}`,
+					'-i',
+					eff.deferredRender ? 'pipe:0' : eff.videoPath!
 				);
 			} else if (eff.animation) {
-				extraInputs.push(
-					...itsoffset,
-					'-loop', '1', '-framerate', '30',
-					'-i', eff.pngPath!
-				);
+				extraInputs.push(...itsoffset, '-loop', '1', '-framerate', '30', '-i', eff.pngPath!);
 			} else {
 				extraInputs.push(...itsoffset, '-i', eff.videoPath ?? eff.pngPath!);
 			}
@@ -209,7 +231,17 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 		const viewFps = fps > 0 ? fps : 30;
 		if (hasViews) {
 			const viewFilter = buildViewFilter(
-				'base', 'viewed', clipViews, trimStart, srcW, srcH, outW, outH, viewFps, camBounds, trackInputLabels
+				'base',
+				'viewed',
+				clipViews,
+				trimStart,
+				srcW,
+				srcH,
+				outW,
+				outH,
+				viewFps,
+				camBounds,
+				trackInputLabels
 			);
 			filterGraph += viewFilter;
 			prevLabel = 'viewed';
@@ -249,7 +281,7 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 				const ox = eff.x;
 				const oy = eff.y;
 				let overlayInput: string;
-				const effScale = (eff.scale && eff.scale !== 1) ? eff.scale : 1;
+				const effScale = eff.scale && eff.scale !== 1 ? eff.scale : 1;
 				if (effScale !== 1) {
 					const scaledLabel = `s${ei}`;
 					filterGraph += `;[${inputIdx}:v]scale=iw*${effScale}:ih*${effScale},${alphaFmt}[${scaledLabel}]`;
@@ -262,9 +294,15 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 
 				if (eff.animation) {
 					const overlayExpr = buildAnimatedOverlay(
-						overlayInput, prev, nextLabel,
-						ox, oy, parseFloat(enableStart), parseFloat(enableEnd),
-						eff.animation, 1
+						overlayInput,
+						prev,
+						nextLabel,
+						ox,
+						oy,
+						parseFloat(enableStart),
+						parseFloat(enableEnd),
+						eff.animation,
+						1
 					);
 					filterGraph += overlayExpr;
 				} else {
@@ -312,7 +350,8 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 			// Replace last occurrence of [prevLabel] at the end of a filter segment
 			const lastIdx = filterGraph.lastIndexOf(`[${prevLabel}]`);
 			if (lastIdx >= 0) {
-				filterGraph = filterGraph.substring(0, lastIdx) + '[outv]' + filterGraph.substring(lastIdx + prevLabel.length + 2);
+				filterGraph =
+					filterGraph.substring(0, lastIdx) + '[outv]' + filterGraph.substring(lastIdx + prevLabel.length + 2);
 			}
 		}
 
@@ -366,8 +405,10 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 		}
 
 		videoFilterArgs = [
-			'-filter_complex', filterGraph,
-			'-map', '[outv]',
+			'-filter_complex',
+			filterGraph,
+			'-map',
+			'[outv]',
 			...audioMap,
 			...buildVideoEncoderArgs(useNvenc, gop)
 		];
@@ -388,8 +429,12 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 			extraInputs.push(...audioMix.extraInputs);
 			const fullFilter = `[0:v]format=yuv420p[outv];${audioMix.audioFilterGraph}`;
 			videoFilterArgs = [
-				'-filter_complex', fullFilter,
-				'-map', '[outv]', '-map', `[${audioMix.audioOutLabel}]`,
+				'-filter_complex',
+				fullFilter,
+				'-map',
+				'[outv]',
+				'-map',
+				`[${audioMix.audioOutLabel}]`,
 				...buildVideoEncoderArgs(useNvenc, gop)
 			];
 		} else if (hasSilence) {
@@ -397,14 +442,22 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 			const sf = buildSilenceFilter(silenceWindows, trimStart);
 			const fullFilter = `[0:v]format=yuv420p[outv];[0:a]asetpts=PTS-STARTPTS,${sf}[aout0]`;
 			videoFilterArgs = [
-				'-filter_complex', fullFilter,
-				'-map', '[outv]', '-map', '[aout0]',
+				'-filter_complex',
+				fullFilter,
+				'-map',
+				'[outv]',
+				'-map',
+				'[aout0]',
 				...buildVideoEncoderArgs(useNvenc, gop)
 			];
 		} else {
 			videoFilterArgs = [
-				'-vf', 'format=yuv420p',
-				'-map', '0:v:0', '-map', audioMapFallback ?? '0:a:0',
+				'-vf',
+				'format=yuv420p',
+				'-map',
+				'0:v:0',
+				'-map',
+				audioMapFallback ?? '0:a:0',
 				...buildVideoEncoderArgs(useNvenc, gop)
 			];
 		}
@@ -413,18 +466,30 @@ export async function encodeClip(opts: ClipEncodeOptions): Promise<string> {
 	const ffmpegArgs = [
 		// Input options: seek + limit reading on the mp4 source.
 		// Input seeking rebases PTS to ~0, avoiding edit-list issues during concat.
-		'-ss', seekOffset.toFixed(3),
-		'-t', dur.toFixed(3),
-		'-i', mp4Path,
+		'-ss',
+		seekOffset.toFixed(3),
+		'-t',
+		dur.toFixed(3),
+		'-i',
+		mp4Path,
 		...extraInputs,
 		...videoFilterArgs,
 		// Output -t prevents the color source (d=999) from extending past the clip.
-		'-t', dur.toFixed(3),
-		'-fps_mode', 'cfr',
+		'-t',
+		dur.toFixed(3),
+		'-fps_mode',
+		'cfr',
 		...(extraOutputArgs ?? []),
-		'-c:a', 'aac', '-ar', '48000', '-b:a', '192k',
-		'-movflags', '+faststart',
-		'-y', outFile
+		'-c:a',
+		'aac',
+		'-ar',
+		'48000',
+		'-b:a',
+		'192k',
+		'-movflags',
+		'+faststart',
+		'-y',
+		outFile
 	];
 
 	if (pipeEffect?.deferredRender) {
